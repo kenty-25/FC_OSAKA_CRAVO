@@ -7,15 +7,27 @@
 get_header();
 ?>
 <main id="main" class="site-main">
-	<section class="page-header container">
-		<p class="eyebrow">PARTNER</p>
-		<h1>スポンサー・企業の皆様へ</h1>
-		<p>協賛プラン、広告掲載、地域貢献、企業一覧を案内します。</p>
+	<section class="dedicated-hero">
+		<div class="container"><p>PARTNER</p><h1>スポンサー・企業の皆様へ</h1></div>
 	</section>
 	<section class="section">
-		<div class="container vision-grid">
-			<div><h2>地域とともに、未来へ。</h2></div>
-			<div><p>協賛ランク・料金・掲載内容は確定後に公開します。</p><a class="button button-primary" href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">スポンサーに関するお問い合わせ</a></div>
+		<div class="container">
+			<div class="dedicated-intro">
+				<h2>地域とともに歩むクラブを、一緒に育ててください。</h2>
+				<p>ユニフォーム、公式サイト、SNS、地域イベントなど、ご予算や目的に合わせた協賛プランをご提案します。</p>
+			</div>
+			<div class="entry-links">
+				<article class="card-link"><strong>ユニフォームスポンサー</strong><small>公式戦・練習で企業ロゴを掲出</small></article>
+				<article class="card-link"><strong>公式サイト掲載</strong><small>企業ロゴとWebリンクを掲載</small></article>
+				<article class="card-link"><strong>SNS紹介</strong><small>クラブ公式SNSで活動を紹介</small></article>
+				<article class="card-link"><strong>地域イベント協賛</strong><small>サッカー教室・交流イベントへ参加</small></article>
+			</div>
+		</div>
+	</section>
+	<section class="section">
+		<div class="container">
+			<header class="section-heading"><p>INQUIRY</p><h2>スポンサーお問い合わせ</h2></header>
+			<?php echo do_shortcode( '[fc_cravo_partner_form]' ); ?>
 		</div>
 	</section>
 </main>

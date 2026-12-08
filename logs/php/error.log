@@ -1,0 +1,60 @@
+[08-Dec-2026 16:08:02 UTC] PHP Warning:  require_once(/Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/inc/forms.php): Failed to open stream: No such file or directory in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php on line 22
+[08-Dec-2026 16:08:02 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/inc/forms.php' (include_path='.:/usr/share/php:/www/wp-content/pear') in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php:22
+Stack trace:
+#0 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-settings.php(747): include()
+#1 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-config.php(103): require_once('/Users/kento/de...')
+#2 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-load.php(50): require_once('/Users/kento/de...')
+#3 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-blog-header.php(13): require_once('/Users/kento/de...')
+#4 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/index.php(17): require('/Users/kento/de...')
+#5 {main}
+  thrown in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php on line 22
+[08-Dec-2026 16:08:03 UTC] PHP Warning:  require_once(/Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/inc/forms.php): Failed to open stream: No such file or directory in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php on line 22
+[08-Dec-2026 16:08:03 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/inc/forms.php' (include_path='.:/usr/share/php:/www/wp-content/pear') in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php:22
+Stack trace:
+#0 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-settings.php(747): include()
+#1 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-config.php(103): require_once('/Users/kento/de...')
+#2 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-load.php(50): require_once('/Users/kento/de...')
+#3 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-blog-header.php(13): require_once('/Users/kento/de...')
+#4 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/index.php(17): require('/Users/kento/de...')
+#5 {main}
+  thrown in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php on line 22
+[08-Dec-2026 16:08:05 UTC] PHP Warning:  require_once(/Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/inc/forms.php): Failed to open stream: No such file or directory in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php on line 22
+[08-Dec-2026 16:08:05 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/inc/forms.php' (include_path='.:/usr/share/php:/www/wp-content/pear') in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php:22
+Stack trace:
+#0 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-settings.php(747): include()
+#1 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-config.php(103): require_once('/Users/kento/de...')
+#2 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-load.php(50): require_once('/Users/kento/de...')
+#3 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-blog-header.php(13): require_once('/Users/kento/de...')
+#4 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/index.php(17): require('/Users/kento/de...')
+#5 {main}
+  thrown in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php on line 22
+[08-Dec-2026 16:08:05 UTC] PHP Warning:  require_once(/Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/inc/forms.php): Failed to open stream: No such file or directory in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php on line 22
+[08-Dec-2026 16:08:05 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/inc/forms.php' (include_path='.:/usr/share/php:/www/wp-content/pear') in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php:22
+Stack trace:
+#0 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-settings.php(747): include()
+#1 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-config.php(103): require_once('/Users/kento/de...')
+#2 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-load.php(50): require_once('/Users/kento/de...')
+#3 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-blog-header.php(13): require_once('/Users/kento/de...')
+#4 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/index.php(17): require('/Users/kento/de...')
+#5 {main}
+  thrown in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php on line 22
+[08-Dec-2026 16:08:17 UTC] PHP Warning:  require_once(/Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/inc/forms.php): Failed to open stream: No such file or directory in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php on line 22
+[08-Dec-2026 16:08:17 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/inc/forms.php' (include_path='.:/usr/share/php:/www/wp-content/pear') in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php:22
+Stack trace:
+#0 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-settings.php(747): include()
+#1 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-config.php(103): require_once('/Users/kento/de...')
+#2 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-load.php(50): require_once('/Users/kento/de...')
+#3 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-blog-header.php(13): require_once('/Users/kento/de...')
+#4 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/index.php(17): require('/Users/kento/de...')
+#5 {main}
+  thrown in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php on line 22
+[08-Dec-2026 16:08:17 UTC] PHP Warning:  require_once(/Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/inc/forms.php): Failed to open stream: No such file or directory in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php on line 22
+[08-Dec-2026 16:08:17 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/inc/forms.php' (include_path='.:/usr/share/php:/www/wp-content/pear') in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php:22
+Stack trace:
+#0 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-settings.php(747): include()
+#1 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-config.php(103): require_once('/Users/kento/de...')
+#2 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-load.php(50): require_once('/Users/kento/de...')
+#3 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-blog-header.php(13): require_once('/Users/kento/de...')
+#4 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/index.php(17): require('/Users/kento/de...')
+#5 {main}
+  thrown in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php on line 22

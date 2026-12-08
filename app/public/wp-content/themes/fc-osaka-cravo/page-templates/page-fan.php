@@ -7,10 +7,8 @@
 get_header();
 ?>
 <main id="main" class="site-main">
-	<section class="page-header container">
-		<p class="eyebrow">FOR FAN</p>
-		<h1>FAN・サポーター</h1>
-		<p>試合、ニュース、選手、イベント、グッズを目的別に案内します。</p>
+	<section class="dedicated-hero">
+		<div class="container"><p>FOR FAN</p><h1>ファン・サポーター</h1></div>
 	</section>
 	<section class="section">
 		<div class="container entry-links">

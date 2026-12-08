@@ -20,6 +20,7 @@ function fc_cravo_register_post_types() {
 		'gallery' => array( 'gallery', 'ギャラリー', 'Gallery', 'dashicons-format-gallery' ),
 		'school'  => array( 'schools', 'スクール', 'Schools', 'dashicons-welcome-learn-more' ),
 		'lesson'  => array( 'lessons', 'レッスン・活動', 'Lessons', 'dashicons-lightbulb' ),
+		'ranking' => array( 'rankings', '順位表', 'Rankings', 'dashicons-chart-bar' ),
 	);
 
 	foreach ( $post_types as $name => $labels ) {

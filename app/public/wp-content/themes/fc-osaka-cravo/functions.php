@@ -18,3 +18,5 @@ require_once get_theme_file_path( 'inc/taxonomies.php' );
 require_once get_theme_file_path( 'inc/custom-fields.php' );
 require_once get_theme_file_path( 'inc/theme-settings.php' );
 require_once get_theme_file_path( 'inc/security.php' );
+require_once get_theme_file_path( 'inc/page-router.php' );
+require_once get_theme_file_path( 'inc/forms.php' );

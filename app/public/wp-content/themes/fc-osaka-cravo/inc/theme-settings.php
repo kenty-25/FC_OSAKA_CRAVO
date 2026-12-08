@@ -20,6 +20,57 @@ function fc_cravo_add_theme_settings_page() {
 }
 add_action( 'admin_menu', 'fc_cravo_add_theme_settings_page' );
 
+function fc_cravo_add_management_dashboard() {
+	add_menu_page(
+		__( 'FC大阪CRAVO', 'fc-osaka-cravo' ),
+		__( 'FC大阪CRAVO', 'fc-osaka-cravo' ),
+		'edit_posts',
+		'fc-cravo-dashboard',
+		'fc_cravo_render_management_dashboard',
+		'dashicons-awards',
+		3
+	);
+}
+add_action( 'admin_menu', 'fc_cravo_add_management_dashboard' );
+
+function fc_cravo_render_management_dashboard() {
+	if ( ! current_user_can( 'edit_posts' ) ) {
+		wp_die( esc_html__( 'この管理画面を表示する権限がありません。', 'fc-osaka-cravo' ) );
+	}
+	$types = array(
+		'news'    => 'ニュース',
+		'match'   => '試合',
+		'player'  => '選手',
+		'staff'   => 'スタッフ',
+		'sponsor' => 'スポンサー',
+		'event'   => 'イベント',
+		'gallery' => 'ギャラリー',
+		'school'  => 'スクール',
+		'lesson'  => 'レッスン',
+		'ranking' => '順位表',
+	);
+	?>
+	<div class="wrap">
+		<h1>FC大阪CRAVO 管理ダッシュボード</h1>
+		<p>公式サイトに表示する主要コンテンツを登録・更新できます。</p>
+		<div style="display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:12px;margin:20px 0;">
+			<?php foreach ( $types as $post_type => $label ) : ?>
+				<?php $count = wp_count_posts( $post_type ); $published = isset( $count->publish ) ? (int) $count->publish : 0; ?>
+				<div style="padding:16px;border:1px solid #dcdcde;background:#fff;">
+					<strong style="display:block;font-size:13px;"><?php echo esc_html( $label ); ?></strong>
+					<span style="display:block;font-size:28px;font-weight:800;"><?php echo esc_html( $published ); ?></span>
+					<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . $post_type ) ); ?>">一覧を見る</a>
+					<span aria-hidden="true"> / </span>
+					<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=' . $post_type ) ); ?>">新規登録</a>
+				</div>
+			<?php endforeach; ?>
+		</div>
+		<h2>主要設定</h2>
+		<p><a class="button button-primary" href="<?php echo esc_url( admin_url( 'themes.php?page=fc-cravo-settings' ) ); ?>">テーマ設定を開く</a> <a class="button" href="<?php echo esc_url( admin_url( 'nav-menus.php' ) ); ?>">メニューを編集する</a></p>
+	</div>
+	<?php
+}
+
 function fc_cravo_register_settings() {
 	$options = array(
 		'fc_cravo_primary_color',

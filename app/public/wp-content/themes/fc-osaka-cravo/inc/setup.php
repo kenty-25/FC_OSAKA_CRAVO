@@ -44,8 +44,7 @@ function fc_cravo_default_primary_menu() {
 			'label' => '試合',
 			'items' => array(
 				'matches' => '試合一覧',
-				'match-schedule' => '試合日程',
-				'matches/results' => '試合結果',
+				'schedule' => '試合日程',
 			),
 		),
 		'players' => array(
