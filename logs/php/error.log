@@ -58,3 +58,6 @@ Stack trace:
 #4 /Users/kento/dev/FC_OSAKA_CRAVO/app/public/index.php(17): require('/Users/kento/de...')
 #5 {main}
   thrown in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/functions.php on line 22
+[09-Dec-2026 14:12:34 UTC] PHP Warning:  Undefined property: WP_Post_Type::$post_name in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/page-templates/page-news.php on line 8
+[09-Dec-2026 14:12:38 UTC] PHP Warning:  Undefined property: WP_Post_Type::$post_name in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/page-templates/page-news.php on line 8
+[09-Dec-2026 14:12:53 UTC] PHP Warning:  Undefined property: WP_Post_Type::$post_name in /Users/kento/dev/FC_OSAKA_CRAVO/app/public/wp-content/themes/fc-osaka-cravo/page-templates/page-news.php on line 8

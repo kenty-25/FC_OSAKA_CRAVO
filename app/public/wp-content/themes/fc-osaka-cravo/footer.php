@@ -3,6 +3,41 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
+<?php if ( ! is_front_page() ) : ?>
+	<section class="official-partners official-partners-footer" aria-labelledby="official-partners-footer-title">
+		<div class="container">
+			<p class="official-partners-kicker">SUPPORTING OUR CHALLENGE</p>
+			<h2 id="official-partners-footer-title">OFFICIAL PARTNER</h2>
+			<?php
+			$footer_partners = new WP_Query( array(
+				'post_type'      => 'sponsor',
+				'posts_per_page' => 6,
+				'post_status'    => 'publish',
+				'meta_key'       => '_fc_cravo_order',
+				'orderby'        => array( 'meta_value_num' => 'ASC', 'title' => 'ASC' ),
+			) );
+			?>
+			<div class="partner-logo-grid">
+				<?php if ( $footer_partners->have_posts() ) : ?>
+					<?php while ( $footer_partners->have_posts() ) : $footer_partners->the_post(); ?>
+						<?php
+						$partner_url  = get_post_meta( get_the_ID(), '_fc_cravo_url', true );
+						$partner_logo = get_the_post_thumbnail_url( get_the_ID(), 'medium' );
+						?>
+						<article class="partner-logo">
+							<?php if ( $partner_url ) : ?><a href="<?php echo esc_url( $partner_url ); ?>" target="_blank" rel="noopener noreferrer"><?php endif; ?>
+							<?php if ( $partner_logo ) : ?><img src="<?php echo esc_url( $partner_logo ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" loading="lazy"><?php else : ?><span><?php echo esc_html( get_the_title() ); ?></span><?php endif; ?>
+							<?php if ( $partner_url ) : ?></a><?php endif; ?>
+						</article>
+					<?php endwhile; wp_reset_postdata(); ?>
+				<?php else : ?>
+					<?php for ( $i = 0; $i < 6; $i++ ) : ?><article class="partner-logo partner-logo-placeholder"><span>スポンサー準備中</span></article><?php endfor; ?>
+				<?php endif; ?>
+			</div>
+			<a class="partner-more" href="<?php echo esc_url( home_url( '/partner/' ) ); ?>">パートナー企業を見る <span aria-hidden="true">→</span></a>
+		</div>
+	</section>
+<?php endif; ?>
 <footer class="site-footer">
 	<div class="footer-inner">
 		<div>

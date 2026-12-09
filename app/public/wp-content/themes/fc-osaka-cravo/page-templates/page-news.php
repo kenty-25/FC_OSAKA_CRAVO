@@ -5,29 +5,126 @@
  * @package FC_Osaka_CRAVO
  */
 get_header();
-$post_type = get_queried_object() && 'events' === get_queried_object()->post_name ? 'event' : 'news';
+$queried_object = get_queried_object();
+$post_type      = ( $queried_object instanceof WP_Post && 'events' === $queried_object->post_name ) || is_post_type_archive( 'event' ) ? 'event' : 'news';
+$dummy_preview  = isset( $_GET['preview'] ) && 'cravo-news' === sanitize_key( wp_unslash( $_GET['preview'] ) );
+$paged = max( 1, (int) get_query_var( 'paged' ) );
 $items = new WP_Query( array(
 	'post_type'      => $post_type,
 	'posts_per_page' => 12,
+	'paged'          => $paged,
 	'post_status'    => 'publish',
 ) );
+$categories = 'news' === $post_type ? get_terms( array( 'taxonomy' => 'news_category', 'hide_empty' => true ) ) : array();
 ?>
 <main id="main" class="site-main">
-	<section class="dedicated-hero"><div class="container"><p>NEWS &amp; EVENT</p><h1><?php echo 'event' === $post_type ? 'イベント' : 'お知らせ'; ?></h1></div></section>
-	<section class="section">
+	<section class="news-hero">
+		<div class="container"><p><?php echo 'event' === $post_type ? 'EVENT' : 'NEWS'; ?></p><h1><?php echo 'event' === $post_type ? 'イベント' : 'ニュース'; ?></h1><span>FC大阪CRAVOの最新情報をお届けします。</span></div>
+	</section>
+	<section class="news-page">
 		<div class="container">
-			<div class="card-grid">
-				<?php if ( $items->have_posts() ) : ?>
-					<?php while ( $items->have_posts() ) : $items->the_post(); ?>
-						<article class="card">
-							<?php if ( has_post_thumbnail() ) : ?><a href="<?php the_permalink(); ?>"><?php the_post_thumbnail( 'large', array( 'loading' => 'lazy' ) ); ?></a><?php endif; ?>
-							<div class="card-body"><time><?php echo esc_html( get_the_date() ); ?></time><h2><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2></div>
-						</article>
-					<?php endwhile; wp_reset_postdata(); ?>
+			<nav class="news-filter" aria-label="ニュースカテゴリー">
+				<a class="<?php echo empty( get_query_var( 'news_category' ) ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( get_post_type_archive_link( 'news' ) ?: home_url( '/news/' ) ); ?>">すべて</a>
+				<?php foreach ( $categories as $category ) : ?>
+					<a href="<?php echo esc_url( get_term_link( $category ) ); ?>"><?php echo esc_html( $category->name ); ?></a>
+				<?php endforeach; ?>
+			</nav>
+			<?php if ( $items->have_posts() ) : ?>
+				<?php $posts = $items->posts; $featured = array_shift( $posts ); ?>
+				<section class="news-featured">
+					<header class="news-section-heading"><p>LATEST NEWS</p><h2>最新のお知らせ</h2></header>
+					<article class="news-featured-card">
+						<a class="news-featured-media" href="<?php echo esc_url( get_permalink( $featured ) ); ?>">
+							<?php if ( has_post_thumbnail( $featured->ID ) ) : echo get_the_post_thumbnail( $featured->ID, 'large', array( 'loading' => 'eager' ) ); else : ?><span>CRAVO NEWS</span><?php endif; ?>
+						</a>
+						<div class="news-featured-copy">
+							<time datetime="<?php echo esc_attr( get_the_date( 'c', $featured ) ); ?>"><?php echo esc_html( get_the_date( 'Y.m.d', $featured ) ); ?></time>
+							<?php $terms = get_the_terms( $featured->ID, 'news_category' ); if ( $terms && ! is_wp_error( $terms ) ) : ?><span class="news-label"><?php echo esc_html( $terms[0]->name ); ?></span><?php endif; ?>
+							<h3><a href="<?php echo esc_url( get_permalink( $featured ) ); ?>"><?php echo esc_html( get_the_title( $featured ) ); ?></a></h3>
+							<p><?php echo esc_html( wp_trim_words( get_the_excerpt( $featured ), 42, '…' ) ); ?></p>
+							<a class="news-read-more" href="<?php echo esc_url( get_permalink( $featured ) ); ?>">記事を読む <span aria-hidden="true">↗</span></a>
+						</div>
+					</article>
+				</section>
+				<section class="news-list-section">
+					<header class="news-section-heading"><p>ALL NEWS</p><h2>ニュース一覧</h2></header>
+					<div class="news-card-grid">
+						<?php foreach ( $posts as $post ) : setup_postdata( $post ); ?>
+							<?php $terms = get_the_terms( get_the_ID(), 'news_category' ); ?>
+							<article class="news-card">
+								<a class="news-card-media" href="<?php the_permalink(); ?>"><?php if ( has_post_thumbnail() ) : the_post_thumbnail( 'medium_large', array( 'loading' => 'lazy' ) ); else : ?><span>CRAVO</span><?php endif; ?></a>
+								<div class="news-card-body">
+									<div><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date( 'Y.m.d' ) ); ?></time><?php if ( $terms && ! is_wp_error( $terms ) ) : ?><span class="news-label"><?php echo esc_html( $terms[0]->name ); ?></span><?php endif; ?></div>
+									<h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
+								</div>
+							</article>
+						<?php endforeach; wp_reset_postdata(); ?>
+					</div>
+				</section>
+				<?php
+				echo '<nav class="news-pagination" aria-label="ニュースページ">';
+				echo wp_kses_post( paginate_links( array( 'total' => $items->max_num_pages, 'current' => $paged, 'type' => 'list', 'prev_text' => '←', 'next_text' => '→' ) ) );
+				echo '</nav>';
+				?>
+			<?php else : ?>
+				<?php if ( $dummy_preview ) : ?>
+					<article class="news-article-preview">
+						<nav class="news-breadcrumb" aria-label="パンくず"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">HOME</a><span>/</span><a href="<?php echo esc_url( remove_query_arg( 'preview' ) ); ?>">NEWS</a><span>/</span><strong>DETAIL</strong></nav>
+						<header class="news-article-header">
+							<div class="news-article-meta"><span class="news-label">チーム</span><time datetime="2026-04-01">2026.04.01</time></div>
+							<h1>FC大阪CRAVOからのお知らせ</h1>
+							<p class="news-article-lead">大阪から、女子サッカーの未来へ。クラブの最新情報をお届けします。</p>
+						</header>
+						<div class="news-article-layout">
+							<div>
+								<div class="news-article-preview-media">CRAVO NEWS</div>
+								<div class="news-article-preview-body">
+									<p>これはニュース詳細ページの表示サンプルです。</p>
+									<p>管理画面から記事を登録すると、実際の記事タイトル、本文、アイキャッチ画像、カテゴリーがこのレイアウトで表示されます。</p>
+									<p>選手・スタッフ・試合・地域活動など、FC大阪CRAVOの活動を通じて、応援してくださる皆さまと未来をつくっていきます。</p>
+								</div>
+								<div class="news-share"><span>SHARE</span><a href="#" aria-label="Xでシェア">X</a><a href="#" aria-label="Facebookでシェア">f</a><a href="#" aria-label="LINEでシェア">LINE</a></div>
+							</div>
+							<aside class="news-article-aside">
+								<strong>NEWS MENU</strong>
+								<a href="<?php echo esc_url( remove_query_arg( 'preview' ) ); ?>">ニュース一覧 <span>→</span></a>
+								<a href="<?php echo esc_url( home_url( '/events/' ) ); ?>">イベント情報 <span>→</span></a>
+								<div class="news-article-aside-cta"><small>JOIN CRAVO</small><b>未来への挑戦を<br>応援しよう。</b><a href="<?php echo esc_url( home_url( '/partner/' ) ); ?>">クラブを支援する →</a></div>
+							</aside>
+						</div>
+					</article>
 				<?php else : ?>
-					<p class="empty-state-inline">掲載情報は準備中です。</p>
+				<section class="news-preview" aria-label="ニュース表示サンプル">
+					<div class="news-preview-notice">表示サンプル（管理画面から記事を登録すると実データに切り替わります）</div>
+					<section class="news-featured">
+						<header class="news-section-heading"><p>LATEST NEWS</p><h2>最新のお知らせ</h2></header>
+						<article class="news-featured-card">
+							<div class="news-featured-media"><span>CRAVO NEWS</span></div>
+							<div class="news-featured-copy">
+								<div><time datetime="2026-04-01">2026.04.01</time><span class="news-label">チーム</span></div>
+								<h3>FC大阪CRAVOからのお知らせ</h3>
+								<p>クラブからの最新情報をここに掲載します。記事を登録すると、このエリアにアイキャッチ画像と本文の抜粋が表示されます。</p>
+								<a class="news-read-more" href="<?php echo esc_url( add_query_arg( 'preview', 'cravo-news' ) ); ?>">記事を読む <span aria-hidden="true">↗</span></a>
+							</div>
+						</article>
+					</section>
+					<section id="news-list" class="news-list-section">
+						<header class="news-section-heading"><p>ALL NEWS</p><h2>ニュース一覧</h2></header>
+						<div class="news-card-grid">
+							<?php foreach ( array( '新シーズンに向けたチーム活動のお知らせ', '地域イベントへの参加について', 'スクール体験会のご案内', '試合日程決定のお知らせ', 'パートナー企業紹介', '選手・スタッフからのメッセージ' ) as $index => $dummy_title ) : ?>
+								<article class="news-card">
+									<div class="news-card-media"><span>CRAVO</span></div>
+									<div class="news-card-body">
+										<div><time datetime="2026-03-<?php echo esc_attr( 10 + $index ); ?>">2026.03.<?php echo esc_html( 10 + $index ); ?></time><span class="news-label">お知らせ</span></div>
+										<h3><?php echo esc_html( $dummy_title ); ?></h3>
+									</div>
+								</article>
+							<?php endforeach; ?>
+						</div>
+					</section>
+				</section>
 				<?php endif; ?>
-			</div>
+			<?php endif; ?>
 		</div>
 	</section>
 </main>

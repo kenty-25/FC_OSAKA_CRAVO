@@ -62,21 +62,13 @@ function fc_cravo_default_primary_menu() {
 				'club/access' => 'アクセス',
 			),
 		),
-		'fan' => array(
-			'label' => 'ファン',
-			'items' => array(
-				'fan' => 'ファン・サポーター',
-				'events' => 'イベント',
-				'gallery' => 'フォトギャラリー',
-			),
-		),
-		'school' => array(
-			'label' => 'スクール',
+		'academy' => array(
+			'label' => 'アカデミー',
 			'items' => array(
 				'school' => 'スクール一覧',
 				'personal' => 'パーソナルレッスン',
 				'lesson' => 'レッスン・活動',
-		),
+			),
 		),
 		'partner' => array(
 			'label' => 'パートナー',
@@ -105,3 +97,37 @@ function fc_cravo_default_primary_menu() {
 	}
 	echo '</ul>';
 }
+
+/**
+ * Keep an existing WordPress menu aligned with the current information architecture.
+ *
+ * Older installs may still contain separate "ファン" and "スクール" items.
+ */
+function fc_cravo_adjust_primary_menu( $items, $args ) {
+	if ( empty( $args->theme_location ) || 'primary' !== $args->theme_location ) {
+		return $items;
+	}
+
+	foreach ( $items as $item ) {
+		if ( 'ファン' === $item->title || false !== strpos( (string) $item->url, '/supporters/' ) ) {
+			$item->title = 'アカデミー';
+			$item->url   = home_url( '/academy/' );
+		} elseif ( 'スクール' === $item->title || false !== strpos( (string) $item->url, '/school/' ) ) {
+			$item->title = 'アカデミー';
+			$item->url   = home_url( '/academy/' );
+		}
+	}
+
+	$academy_seen = false;
+	return array_values( array_filter( $items, function ( $item ) use ( &$academy_seen ) {
+		if ( 'アカデミー' !== $item->title ) {
+			return true;
+		}
+		if ( $academy_seen ) {
+			return false;
+		}
+		$academy_seen = true;
+		return true;
+	} ) );
+}
+add_filter( 'wp_nav_menu_objects', 'fc_cravo_adjust_primary_menu', 10, 2 );
