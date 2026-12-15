@@ -18,6 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/cravo-emblem.png' ) ); ?>" width="44" height="54" alt="">
 			<span class="brand-main">FC OSAKA CRAVO</span>
 		</a>
+		<a class="nav-cta header-cta" href="<?php echo esc_url( home_url( '/player/' ) ); ?>">入団希望者へ</a>
 		<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-menu" data-menu-toggle>
 			<span></span><span></span><span></span>
 			<span class="screen-reader-text"><?php esc_html_e( 'メニュー', 'fc-osaka-cravo' ); ?></span>

@@ -922,6 +922,11 @@ a { color: inherit; }
 	width: 58px;
 	height: 70px;
 }
+.header-inner .header-cta {
+	flex: 0 0 auto;
+	margin: 0;
+	color: #ffffff;
+}
 .primary-nav {
 	position: static;
 	display: block;
@@ -1060,6 +1065,12 @@ a { color: inherit; }
 		margin-left: auto;
 		color: #111827;
 	}
+	.header-inner .header-cta {
+		width: auto;
+		min-height: 40px;
+		padding-inline: 12px;
+		font-size: 13px;
+	}
 	.primary-nav {
 		position: absolute;
 		left: 0;
@@ -1133,6 +1144,12 @@ a { color: inherit; }
 	}
 	.brand-main {
 		font-size: 16px;
+	}
+	.header-inner .header-cta {
+		min-height: 36px;
+		padding-inline: 8px;
+		font-size: 12px;
+		letter-spacing: 0;
 	}
 	.brand img {
 		width: 42px;
@@ -1219,6 +1236,12 @@ a { color: inherit; }
 	}
 	.news-article-aside {
 		position: static;
+	}
+}
+
+@media (max-width: 360px) {
+	.brand-main {
+		display: none;
 	}
 }
 
