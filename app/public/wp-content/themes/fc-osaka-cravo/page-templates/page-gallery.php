@@ -11,7 +11,7 @@ $gallery = new WP_Query( array(
 	'post_status'    => 'publish',
 ) );
 ?>
-<main id="main" class="site-main">
+<main id="main" class="site-main" tabindex="-1">
 	<section class="dedicated-hero"><div class="container"><p>GALLERY</p><h1>フォトギャラリー</h1></div></section>
 	<section class="section"><div class="container">
 		<?php if ( $gallery->have_posts() ) : ?>

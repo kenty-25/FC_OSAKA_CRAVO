@@ -1,7 +1,7 @@
 <?php
 get_header();
 ?>
-<main id="main" class="site-main">
+<main id="main" class="site-main" tabindex="-1">
 	<div class="container content-width">
 		<?php while ( have_posts() ) : the_post(); ?>
 			<article <?php post_class( 'entry-content' ); ?>>

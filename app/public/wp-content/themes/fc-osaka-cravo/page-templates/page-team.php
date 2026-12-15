@@ -27,15 +27,19 @@ foreach ( $players_query->posts as $player_post ) {
 	$player_groups[ $position ][] = $player_post;
 }
 $position_labels = array( 'GK' => 'ゴールキーパー', 'DF' => 'ディフェンダー', 'MF' => 'ミッドフィルダー', 'FW' => 'フォワード', 'LOAN' => '期限付き移籍' );
+$available_positions = array_keys( array_filter( $player_groups ) );
+if ( empty( $players_query->posts ) ) {
+	$available_positions = array( 'GK', 'DF', 'MF', 'FW' );
+}
 ?>
-<main id="main" class="site-main">
+<main id="main" class="site-main" tabindex="-1">
 	<section class="team-hero">
 		<div class="container"><p>PLAYER</p><h1># PLAYER</h1><span>選手一覧</span></div>
 	</section>
 	<section class="team-directory">
 		<div class="container">
 			<nav class="position-filters" aria-label="ポジション別選手一覧">
-				<?php foreach ( array( 'GK', 'DF', 'MF', 'FW', 'LOAN' ) as $position ) : ?>
+				<?php foreach ( $available_positions as $position ) : ?>
 					<a href="#position-<?php echo esc_attr( strtolower( $position ) ); ?>"><?php echo esc_html( $position ); ?></a>
 				<?php endforeach; ?>
 				<a href="#staff">STAFF</a>

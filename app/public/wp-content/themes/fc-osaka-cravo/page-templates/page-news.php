@@ -16,17 +16,18 @@ $items = new WP_Query( array(
 	'post_status'    => 'publish',
 ) );
 $categories = 'news' === $post_type ? get_terms( array( 'taxonomy' => 'news_category', 'hide_empty' => true ) ) : array();
+$selected_category = sanitize_title( (string) get_query_var( 'news_category' ) );
 ?>
-<main id="main" class="site-main">
+<main id="main" class="site-main" tabindex="-1">
 	<section class="news-hero">
 		<div class="container"><p><?php echo 'event' === $post_type ? 'EVENT' : 'NEWS'; ?></p><h1><?php echo 'event' === $post_type ? 'イベント' : 'ニュース'; ?></h1><span>FC大阪CRAVOの最新情報をお届けします。</span></div>
 	</section>
 	<section class="news-page">
 		<div class="container">
 			<nav class="news-filter" aria-label="ニュースカテゴリー">
-				<a class="<?php echo empty( get_query_var( 'news_category' ) ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( get_post_type_archive_link( 'news' ) ?: home_url( '/news/' ) ); ?>">すべて</a>
+				<a class="<?php echo empty( $selected_category ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( get_post_type_archive_link( 'news' ) ?: home_url( '/news/' ) ); ?>"<?php if ( empty( $selected_category ) ) : ?> aria-current="page"<?php endif; ?>>すべて</a>
 				<?php foreach ( $categories as $category ) : ?>
-					<a href="<?php echo esc_url( get_term_link( $category ) ); ?>"><?php echo esc_html( $category->name ); ?></a>
+					<a class="<?php echo $selected_category === $category->slug ? 'is-active' : ''; ?>" href="<?php echo esc_url( get_term_link( $category ) ); ?>"<?php if ( $selected_category === $category->slug ) : ?> aria-current="page"<?php endif; ?>><?php echo esc_html( $category->name ); ?></a>
 				<?php endforeach; ?>
 			</nav>
 			<?php if ( $items->have_posts() ) : ?>
@@ -83,7 +84,12 @@ $categories = 'news' === $post_type ? get_terms( array( 'taxonomy' => 'news_cate
 									<p>管理画面から記事を登録すると、実際の記事タイトル、本文、アイキャッチ画像、カテゴリーがこのレイアウトで表示されます。</p>
 									<p>選手・スタッフ・試合・地域活動など、FC大阪CRAVOの活動を通じて、応援してくださる皆さまと未来をつくっていきます。</p>
 								</div>
-								<div class="news-share"><span>SHARE</span><a href="#" aria-label="Xでシェア">X</a><a href="#" aria-label="Facebookでシェア">f</a><a href="#" aria-label="LINEでシェア">LINE</a></div>
+								<div class="news-share">
+									<span>SHARE</span>
+									<a href="<?php echo esc_url( 'https://twitter.com/intent/tweet?url=' . rawurlencode( get_permalink() ) . '&text=' . rawurlencode( get_the_title() ) ); ?>" target="_blank" rel="noopener noreferrer" aria-label="Xでシェア（新しいタブで開きます）">X</a>
+									<a href="<?php echo esc_url( 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode( get_permalink() ) ); ?>" target="_blank" rel="noopener noreferrer" aria-label="Facebookでシェア（新しいタブで開きます）">f</a>
+									<a href="<?php echo esc_url( 'https://social-plugins.line.me/lineit/share?url=' . rawurlencode( get_permalink() ) ); ?>" target="_blank" rel="noopener noreferrer" aria-label="LINEでシェア（新しいタブで開きます）">LINE</a>
+								</div>
 							</div>
 							<aside class="news-article-aside">
 								<strong>NEWS MENU</strong>

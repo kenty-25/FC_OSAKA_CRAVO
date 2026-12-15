@@ -41,7 +41,7 @@ $news = new WP_Query( array(
 	--accent: <?php echo esc_attr( $accent ); ?>;
 }
 </style>
-<main id="main" class="site-main">
+<main id="main" class="site-main" tabindex="-1">
 	<section class="hero" <?php if ( $hero_image ) : ?>style="--hero-image:url('<?php echo esc_url( $hero_image ); ?>')"<?php else : ?>style="--hero-image:url('<?php echo esc_url( get_theme_file_uri( 'assets/images/hero-cravo.jpg' ) ); ?>')"<?php endif; ?>>
 		<div class="hero-overlay"></div>
 		<div class="container hero-inner">
@@ -183,7 +183,7 @@ $news = new WP_Query( array(
 						?>
 						<article class="partner-logo">
 							<?php if ( $url ) : ?>
-								<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer">
+								<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( get_the_title() . '（新しいタブで開きます）' ); ?>">
 							<?php endif; ?>
 							<?php if ( $logo ) : ?>
 								<img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" loading="lazy">
@@ -244,7 +244,7 @@ $news = new WP_Query( array(
 						<?php endif; ?>
 					</div>
 					<?php $instagram_left_url = trim( (string) get_option( 'fc_cravo_instagram_url' ) ); ?>
-					<a class="instagram-account-follow" href="<?php echo esc_url( $instagram_left_url ?: 'https://www.instagram.com/' ); ?>" target="_blank" rel="noopener noreferrer">Instagramでフォロー</a>
+					<a class="instagram-account-follow" href="<?php echo esc_url( $instagram_left_url ?: 'https://www.instagram.com/' ); ?>" target="_blank" rel="noopener noreferrer" aria-label="Instagramでフォロー（新しいタブで開きます）">Instagramでフォロー</a>
 				</div>
 				<div class="instagram-account">
 					<h3>スクール</h3>
@@ -268,7 +268,7 @@ $news = new WP_Query( array(
 						<?php endif; ?>
 					</div>
 					<?php $instagram_right_url = trim( (string) get_option( 'fc_cravo_instagram_school_url' ) ); ?>
-					<a class="instagram-account-follow" href="<?php echo esc_url( $instagram_right_url ?: 'https://www.instagram.com/' ); ?>" target="_blank" rel="noopener noreferrer">Instagramでフォロー</a>
+					<a class="instagram-account-follow" href="<?php echo esc_url( $instagram_right_url ?: 'https://www.instagram.com/' ); ?>" target="_blank" rel="noopener noreferrer" aria-label="Instagramでフォロー（新しいタブで開きます）">Instagramでフォロー</a>
 				</div>
 			</div>
 			<div class="instagram-actions">
@@ -284,7 +284,7 @@ $news = new WP_Query( array(
 				<h2 id="academy-title">アカデミー</h2>
 				<p>FC大阪CRAVOアカデミーは、サッカーを始める年代からしっかり基礎を身につけられる環境づくりを大切にしています。活動内容・コース・見学や体験のお申込みは、アカデミーの案内をご覧ください。</p>
 			</div>
-			<a class="academy-button" href="<?php echo esc_url( get_option( 'fc_cravo_academy_url', home_url( '/school/' ) ) ); ?>"<?php if ( get_option( 'fc_cravo_academy_url' ) ) : ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>>アカデミー公式サイトを見る <span aria-hidden="true">↗</span></a>
+			<a class="academy-button" href="<?php echo esc_url( get_option( 'fc_cravo_academy_url', home_url( '/school/' ) ) ); ?>"<?php if ( get_option( 'fc_cravo_academy_url' ) ) : ?> target="_blank" rel="noopener noreferrer" aria-label="アカデミー公式サイトを見る（新しいタブで開きます）"<?php endif; ?>>アカデミー公式サイトを見る <span aria-hidden="true">↗</span></a>
 		</div>
 	</section>
 

@@ -6,7 +6,7 @@
  */
 get_header();
 ?>
-<main id="main" class="site-main">
+<main id="main" class="site-main" tabindex="-1">
 	<section class="partner-hero recruitment-hero">
 		<div class="container"><p>RECRUITMENT</p><h1>スポンサー募集</h1><span>FC大阪CRAVOの活動を一緒に支えてくださる企業様へ</span></div>
 	</section>

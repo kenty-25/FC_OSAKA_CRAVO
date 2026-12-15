@@ -1,7 +1,7 @@
 <?php
 get_header();
 ?>
-<main id="main" class="site-main">
+<main id="main" class="site-main" tabindex="-1">
 	<section class="container empty-state">
 		<p class="eyebrow">404 / NOT FOUND</p>
 		<h1><?php esc_html_e( 'ページが見つかりません', 'fc-osaka-cravo' ); ?></h1>

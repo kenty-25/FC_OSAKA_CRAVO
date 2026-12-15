@@ -49,24 +49,32 @@ add_action( 'add_meta_boxes', 'fc_cravo_add_submission_meta_box' );
 
 function fc_cravo_form_field( $name, $label, $type = 'text', $required = true ) {
 	$value = isset( $_POST[ $name ] ) ? sanitize_text_field( wp_unslash( $_POST[ $name ] ) ) : '';
+	$requirement = $required
+		? '<span class="field-requirement field-requirement-required">必須</span>'
+		: '<span class="field-requirement">任意</span>';
 	printf(
-		'<p><label for="%1$s">%2$s</label><input id="%1$s" name="%1$s" type="%3$s" value="%4$s" %5$s></p>',
+		'<p><label for="%1$s">%2$s%6$s</label><input id="%1$s" name="%1$s" type="%3$s" value="%4$s" %5$s></p>',
 		esc_attr( $name ),
 		esc_html( $label ),
 		esc_attr( $type ),
 		esc_attr( $value ),
-		$required ? 'required' : ''
+		$required ? 'required' : '',
+		$requirement
 	);
 }
 
 function fc_cravo_textarea_field( $name, $label, $required = true ) {
 	$value = isset( $_POST[ $name ] ) ? sanitize_textarea_field( wp_unslash( $_POST[ $name ] ) ) : '';
+	$requirement = $required
+		? '<span class="field-requirement field-requirement-required">必須</span>'
+		: '<span class="field-requirement">任意</span>';
 	printf(
-		'<p><label for="%1$s">%2$s</label><textarea id="%1$s" name="%1$s" rows="5" %3$s>%4$s</textarea></p>',
+		'<p><label for="%1$s">%2$s%5$s</label><textarea id="%1$s" name="%1$s" rows="5" %3$s>%4$s</textarea></p>',
 		esc_attr( $name ),
 		esc_html( $label ),
 		$required ? 'required' : '',
-		esc_textarea( $value )
+		esc_textarea( $value ),
+		$requirement
 	);
 }
 
@@ -175,7 +183,7 @@ function fc_cravo_player_form_shortcode() {
 		<?php fc_cravo_textarea_field( 'fc_reason', '応募理由' ); ?>
 		<?php fc_cravo_form_field( 'fc_practice_date', '練習参加希望日', 'date', false ); ?>
 		<?php fc_cravo_textarea_field( 'fc_note', '備考', false ); ?>
-		<p><label><input type="checkbox" name="fc_privacy" value="同意" required> 個人情報取り扱いに同意します</label></p>
+		<p><label><input type="checkbox" name="fc_privacy" value="同意" required> 個人情報取り扱いに同意します<span class="field-requirement field-requirement-required">必須</span></label></p>
 		<p><label><input type="checkbox" name="fc_guardian_required" value="未成年の場合保護者同意が必要"> 未成年の場合は保護者の同意が必要です</label></p>
 		<button class="button button-primary" type="submit">応募する</button>
 	</form>
@@ -203,7 +211,7 @@ function fc_cravo_partner_form_shortcode() {
 			<?php fc_cravo_form_field( 'fc_budget', '予算', 'text', false ); ?>
 		</div>
 		<?php fc_cravo_textarea_field( 'fc_message', '問い合わせ内容' ); ?>
-		<p><label><input type="checkbox" name="fc_privacy" value="同意" required> 個人情報取り扱いに同意します</label></p>
+		<p><label><input type="checkbox" name="fc_privacy" value="同意" required> 個人情報取り扱いに同意します<span class="field-requirement field-requirement-required">必須</span></label></p>
 		<button class="button button-primary" type="submit">問い合わせる</button>
 	</form>
 	<?php
@@ -227,7 +235,7 @@ function fc_cravo_contact_form_shortcode() {
 			<?php fc_cravo_form_field( 'fc_category', '問い合わせカテゴリー' ); ?>
 		</div>
 		<?php fc_cravo_textarea_field( 'fc_message', '問い合わせ内容' ); ?>
-		<p><label><input type="checkbox" name="fc_privacy" value="同意" required> 個人情報取り扱いに同意します</label></p>
+		<p><label><input type="checkbox" name="fc_privacy" value="同意" required> 個人情報取り扱いに同意します<span class="field-requirement field-requirement-required">必須</span></label></p>
 		<button class="button button-primary" type="submit">送信する</button>
 	</form>
 	<?php

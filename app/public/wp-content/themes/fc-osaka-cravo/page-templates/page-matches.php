@@ -49,22 +49,22 @@ if ( $selected_season ) {
 }
 $matches = new WP_Query( $match_args );
 ?>
-<main id="main" class="site-main">
+<main id="main" class="site-main" tabindex="-1">
 	<section class="dedicated-hero">
 		<div class="container"><p>MATCH</p><h1>試合情報</h1></div>
 	</section>
 	<section class="section">
 		<div class="container">
 			<header class="section-heading"><p>SCHEDULE &amp; RESULT</p><h2>試合一覧</h2></header>
-			<div class="season-tabs" role="navigation" aria-label="シーズン一覧">
+			<nav class="season-tabs" aria-label="シーズン一覧">
 				<?php if ( $seasons ) : ?>
 					<?php foreach ( $seasons as $season ) : ?>
-						<a class="<?php echo $selected_season === $season ? 'is-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'season', $season, get_permalink() ) ); ?>"><?php echo esc_html( $season ); ?></a>
+						<a class="<?php echo $selected_season === $season ? 'is-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'season', $season, get_permalink() ) ); ?>"<?php if ( $selected_season === $season ) : ?> aria-current="page"<?php endif; ?>><?php echo esc_html( $season ); ?></a>
 					<?php endforeach; ?>
 				<?php else : ?>
 					<span class="season-empty">シーズン未登録</span>
 				<?php endif; ?>
-			</div>
+			</nav>
 			<?php if ( $matches->have_posts() ) : ?>
 				<div class="season-match-list">
 					<?php while ( $matches->have_posts() ) : $matches->the_post(); ?>

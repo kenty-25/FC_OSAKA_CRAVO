@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						$partner_logo = get_the_post_thumbnail_url( get_the_ID(), 'medium' );
 						?>
 						<article class="partner-logo">
-							<?php if ( $partner_url ) : ?><a href="<?php echo esc_url( $partner_url ); ?>" target="_blank" rel="noopener noreferrer"><?php endif; ?>
+							<?php if ( $partner_url ) : ?><a href="<?php echo esc_url( $partner_url ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( get_the_title() . '（新しいタブで開きます）' ); ?>"><?php endif; ?>
 							<?php if ( $partner_logo ) : ?><img src="<?php echo esc_url( $partner_logo ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" loading="lazy"><?php else : ?><span><?php echo esc_html( get_the_title() ); ?></span><?php endif; ?>
 							<?php if ( $partner_url ) : ?></a><?php endif; ?>
 						</article>

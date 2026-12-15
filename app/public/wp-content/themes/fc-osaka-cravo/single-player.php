@@ -30,7 +30,7 @@ if ( $player_meta['personality'] ) {
 	}
 }
 ?>
-<main id="main" class="site-main player-single">
+<main id="main" class="site-main player-single" tabindex="-1">
 	<section class="player-single-hero">
 		<div class="container player-single-hero-inner">
 			<div class="player-single-photo">

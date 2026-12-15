@@ -82,7 +82,7 @@ function fc_cravo_default_primary_menu() {
 	echo '<ul class="nav-list">';
 	foreach ( $items as $slug => $data ) {
 		printf(
-			'<li><a href="%1$s" aria-haspopup="true">%2$s</a><ul class="sub-menu">',
+			'<li><a href="%1$s" aria-expanded="false">%2$s</a><ul class="sub-menu">',
 			esc_url( home_url( '/' . $slug . '/' ) ),
 			esc_html( $data['label'] )
 		);

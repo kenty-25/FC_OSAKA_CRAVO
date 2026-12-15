@@ -28,7 +28,7 @@ $social_links = array(
 );
 $hometown_parts = array_filter( array_map( 'trim', explode( '・', $hometown ) ) );
 ?>
-<main id="main" class="site-main">
+<main id="main" class="site-main" tabindex="-1">
 	<section class="club-hero">
 		<div class="club-hero-image" aria-hidden="true"></div>
 		<div class="club-hero-overlay"></div>
@@ -209,7 +209,7 @@ $hometown_parts = array_filter( array_map( 'trim', explode( '・', $hometown ) )
 			<div class="club-social-links">
 				<?php foreach ( $social_links as $label => $url ) : ?>
 					<?php if ( $url ) : ?>
-						<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer"><span><?php echo esc_html( $label ); ?></span><strong>公式アカウントを見る</strong><b aria-hidden="true">↗</b></a>
+						<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( $label . 'の公式アカウントを見る（新しいタブで開きます）' ); ?>"><span><?php echo esc_html( $label ); ?></span><strong>公式アカウントを見る</strong><b aria-hidden="true">↗</b></a>
 					<?php endif; ?>
 				<?php endforeach; ?>
 				<?php if ( ! array_filter( $social_links ) ) : ?>

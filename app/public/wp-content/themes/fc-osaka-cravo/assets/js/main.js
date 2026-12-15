@@ -2,23 +2,65 @@ document.addEventListener('DOMContentLoaded', function () {
 	var toggle = document.querySelector('[data-menu-toggle]');
 	var nav = document.querySelector('[data-primary-nav]');
 	if (toggle && nav) {
+		var isMobileMenu = function () {
+			return window.matchMedia('(max-width: 900px)').matches;
+		};
+
 		toggle.addEventListener('click', function () {
 			var open = nav.classList.toggle('is-open');
 			toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
 		});
 
 		nav.querySelectorAll('.nav-list > li > a').forEach(function (link) {
+			var item = link.parentElement;
+			var submenu = item.querySelector('.sub-menu');
+			if (!submenu) {
+				return;
+			}
+
+			link.setAttribute('aria-expanded', item.classList.contains('is-open') ? 'true' : 'false');
 			link.addEventListener('click', function (event) {
-				if (window.matchMedia('(max-width: 900px)').matches) {
-					var item = link.parentElement;
-					if (item.querySelector('.sub-menu')) {
-						event.preventDefault();
-						item.classList.toggle('is-open');
-					}
+				if (isMobileMenu()) {
+					event.preventDefault();
+					var open = item.classList.toggle('is-open');
+					link.setAttribute('aria-expanded', open ? 'true' : 'false');
+				}
+			});
+
+			item.addEventListener('focusin', function () {
+				link.setAttribute('aria-expanded', 'true');
+			});
+			item.addEventListener('focusout', function (event) {
+				if (!item.contains(event.relatedTarget) && !(isMobileMenu() && item.classList.contains('is-open'))) {
+					link.setAttribute('aria-expanded', 'false');
+				}
+			});
+			item.addEventListener('mouseenter', function () {
+				if (!isMobileMenu()) {
+					link.setAttribute('aria-expanded', 'true');
+				}
+			});
+			item.addEventListener('mouseleave', function () {
+				if (!isMobileMenu()) {
+					link.setAttribute('aria-expanded', 'false');
 				}
 			});
 		});
 
+		document.addEventListener('keydown', function (event) {
+			if (event.key === 'Escape' && isMobileMenu() && nav.classList.contains('is-open')) {
+				nav.classList.remove('is-open');
+				toggle.setAttribute('aria-expanded', 'false');
+				nav.querySelectorAll('.nav-list > li.is-open').forEach(function (item) {
+					item.classList.remove('is-open');
+					var link = item.querySelector(':scope > a');
+					if (link) {
+						link.setAttribute('aria-expanded', 'false');
+					}
+				});
+				toggle.focus();
+			}
+		});
 	}
 
 	var positionFilters = document.querySelectorAll('.position-filters a');
