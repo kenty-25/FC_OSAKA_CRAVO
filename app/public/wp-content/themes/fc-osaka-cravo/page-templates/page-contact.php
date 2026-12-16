@@ -7,7 +7,7 @@
 get_header();
 ?>
 <main id="main" class="site-main" tabindex="-1">
-	<section class="dedicated-hero"><div class="container"><p>CONTACT</p><h1>お問い合わせ</h1></div></section>
+	<section class="dedicated-hero"><div class="container"><p>CONTACT</p><?php fc_cravo_page_breadcrumb( 'お問い合わせ' ); ?><h1>お問い合わせ</h1></div></section>
 	<section class="section">
 		<div class="container contact-layout">
 			<div>

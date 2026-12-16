@@ -34,7 +34,7 @@ if ( empty( $players_query->posts ) ) {
 ?>
 <main id="main" class="site-main" tabindex="-1">
 	<section class="team-hero">
-		<div class="container"><p>PLAYER</p><h1># PLAYER</h1><span>選手一覧</span></div>
+		<div class="container"><p>PLAYERS</p><?php fc_cravo_page_breadcrumb( '選手・スタッフ' ); ?><h1>選手・スタッフ</h1><span>FC大阪CRAVOで活動するメンバー</span></div>
 	</section>
 	<section class="team-directory">
 		<div class="container">

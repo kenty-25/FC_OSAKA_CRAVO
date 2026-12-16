@@ -8,7 +8,7 @@ get_header();
 ?>
 <main id="main" class="site-main" tabindex="-1">
 	<section class="dedicated-hero">
-		<div class="container"><p>FOR FAN</p><h1>ファン・サポーター</h1></div>
+		<div class="container"><p>FOR FAN</p><?php fc_cravo_page_breadcrumb( 'ファン・サポーター' ); ?><h1>ファン・サポーター</h1></div>
 	</section>
 	<section class="section">
 		<div class="container entry-links">

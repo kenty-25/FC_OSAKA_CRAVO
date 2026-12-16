@@ -9,26 +9,44 @@ $queried_object = get_queried_object();
 $post_type      = ( $queried_object instanceof WP_Post && 'events' === $queried_object->post_name ) || is_post_type_archive( 'event' ) ? 'event' : 'news';
 $dummy_preview  = isset( $_GET['preview'] ) && 'cravo-news' === sanitize_key( wp_unslash( $_GET['preview'] ) );
 $paged = max( 1, (int) get_query_var( 'paged' ) );
-$items = new WP_Query( array(
+$selected_category = 'news' === $post_type && isset( $_GET['news_filter'] ) && is_string( $_GET['news_filter'] ) ? sanitize_title( wp_unslash( $_GET['news_filter'] ) ) : '';
+$news_categories = 'news' === $post_type ? get_terms( array(
+	'taxonomy'   => 'news_category',
+	'hide_empty' => true,
+	'orderby'    => 'name',
+	'order'      => 'ASC',
+) ) : array();
+$query_args = array(
 	'post_type'      => $post_type,
 	'posts_per_page' => 12,
 	'paged'          => $paged,
 	'post_status'    => 'publish',
-) );
-$categories = 'news' === $post_type ? get_terms( array( 'taxonomy' => 'news_category', 'hide_empty' => true ) ) : array();
-$selected_category = sanitize_title( (string) get_query_var( 'news_category' ) );
+);
+if ( 'news' === $post_type && '' !== $selected_category ) {
+	$query_args['tax_query'] = array(
+		array(
+			'taxonomy' => 'news_category',
+			'field'    => 'slug',
+			'terms'    => $selected_category,
+		),
+	);
+}
+$items = new WP_Query( $query_args );
+$news_archive_url = home_url( '/news/' );
 ?>
 <main id="main" class="site-main" tabindex="-1">
 	<section class="news-hero">
-		<div class="container"><p><?php echo 'event' === $post_type ? 'EVENT' : 'NEWS'; ?></p><h1><?php echo 'event' === $post_type ? 'イベント' : 'ニュース'; ?></h1><span>FC大阪CRAVOの最新情報をお届けします。</span></div>
+		<div class="container"><p><?php echo 'event' === $post_type ? 'EVENT' : 'NEWS'; ?></p><?php fc_cravo_page_breadcrumb( 'event' === $post_type ? 'イベント' : 'ニュース' ); ?><h1><?php echo 'event' === $post_type ? 'イベント' : 'ニュース'; ?></h1><span>FC大阪CRAVOの最新情報をお届けします。</span></div>
 	</section>
 	<section class="news-page">
 		<div class="container">
 			<nav class="news-filter" aria-label="ニュースカテゴリー">
-				<a class="<?php echo empty( $selected_category ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( get_post_type_archive_link( 'news' ) ?: home_url( '/news/' ) ); ?>"<?php if ( empty( $selected_category ) ) : ?> aria-current="page"<?php endif; ?>>すべて</a>
-				<?php foreach ( $categories as $category ) : ?>
-					<a class="<?php echo $selected_category === $category->slug ? 'is-active' : ''; ?>" href="<?php echo esc_url( get_term_link( $category ) ); ?>"<?php if ( $selected_category === $category->slug ) : ?> aria-current="page"<?php endif; ?>><?php echo esc_html( $category->name ); ?></a>
-				<?php endforeach; ?>
+				<a class="<?php echo '' === $selected_category ? 'is-active' : ''; ?>" href="<?php echo esc_url( $news_archive_url ); ?>"<?php if ( '' === $selected_category ) : ?> aria-current="page"<?php endif; ?>>すべて</a>
+				<?php if ( ! is_wp_error( $news_categories ) ) : ?>
+					<?php foreach ( $news_categories as $news_category ) : ?>
+						<a class="<?php echo $selected_category === $news_category->slug ? 'is-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'news_filter', $news_category->slug, $news_archive_url ) ); ?>"<?php if ( $selected_category === $news_category->slug ) : ?> aria-current="page"<?php endif; ?>><?php echo esc_html( $news_category->name ); ?></a>
+					<?php endforeach; ?>
+				<?php endif; ?>
 			</nav>
 			<?php if ( $items->have_posts() ) : ?>
 				<?php $posts = $items->posts; $featured = array_shift( $posts ); ?>
@@ -40,7 +58,7 @@ $selected_category = sanitize_title( (string) get_query_var( 'news_category' ) )
 						</a>
 						<div class="news-featured-copy">
 							<time datetime="<?php echo esc_attr( get_the_date( 'c', $featured ) ); ?>"><?php echo esc_html( get_the_date( 'Y.m.d', $featured ) ); ?></time>
-							<?php $terms = get_the_terms( $featured->ID, 'news_category' ); if ( $terms && ! is_wp_error( $terms ) ) : ?><span class="news-label"><?php echo esc_html( $terms[0]->name ); ?></span><?php endif; ?>
+							<?php fc_cravo_render_news_category_links( $featured->ID ); ?>
 							<h3><a href="<?php echo esc_url( get_permalink( $featured ) ); ?>"><?php echo esc_html( get_the_title( $featured ) ); ?></a></h3>
 							<p><?php echo esc_html( wp_trim_words( get_the_excerpt( $featured ), 42, '…' ) ); ?></p>
 							<a class="news-read-more" href="<?php echo esc_url( get_permalink( $featured ) ); ?>">記事を読む <span aria-hidden="true">↗</span></a>
@@ -51,11 +69,10 @@ $selected_category = sanitize_title( (string) get_query_var( 'news_category' ) )
 					<header class="news-section-heading"><p>ALL NEWS</p><h2>ニュース一覧</h2></header>
 					<div class="news-card-grid">
 						<?php foreach ( $posts as $post ) : setup_postdata( $post ); ?>
-							<?php $terms = get_the_terms( get_the_ID(), 'news_category' ); ?>
 							<article class="news-card">
 								<a class="news-card-media" href="<?php the_permalink(); ?>"><?php if ( has_post_thumbnail() ) : the_post_thumbnail( 'medium_large', array( 'loading' => 'lazy' ) ); else : ?><span>CRAVO</span><?php endif; ?></a>
 								<div class="news-card-body">
-									<div><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date( 'Y.m.d' ) ); ?></time><?php if ( $terms && ! is_wp_error( $terms ) ) : ?><span class="news-label"><?php echo esc_html( $terms[0]->name ); ?></span><?php endif; ?></div>
+									<div><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date( 'Y.m.d' ) ); ?></time><?php fc_cravo_render_news_category_links( get_the_ID() ); ?></div>
 									<h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
 								</div>
 							</article>
@@ -64,9 +81,14 @@ $selected_category = sanitize_title( (string) get_query_var( 'news_category' ) )
 				</section>
 				<?php
 				echo '<nav class="news-pagination" aria-label="ニュースページ">';
-				echo wp_kses_post( paginate_links( array( 'total' => $items->max_num_pages, 'current' => $paged, 'type' => 'list', 'prev_text' => '←', 'next_text' => '→' ) ) );
+				echo wp_kses_post( paginate_links( array( 'total' => $items->max_num_pages, 'current' => $paged, 'type' => 'list', 'prev_text' => '←', 'next_text' => '→', 'add_args' => '' !== $selected_category ? array( 'news_filter' => $selected_category ) : false ) ) );
 				echo '</nav>';
 				?>
+			<?php elseif ( '' !== $selected_category ) : ?>
+				<div class="news-empty">
+					<p>このカテゴリーの記事はまだありません。</p>
+					<a href="<?php echo esc_url( $news_archive_url ); ?>">すべてのニュースを見る</a>
+				</div>
 			<?php else : ?>
 				<?php if ( $dummy_preview ) : ?>
 					<article class="news-article-preview">

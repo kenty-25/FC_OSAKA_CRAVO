@@ -3,7 +3,9 @@ get_header();
 
 $accent = get_option( 'fc_cravo_accent_color', '#E30098' );
 $primary = get_option( 'fc_cravo_primary_color', '#111827' );
-$hero_image = get_option( 'fc_cravo_hero_image' );
+$hero_image = get_option( 'fc_cravo_hero_image' ) ?: get_theme_file_uri( 'assets/images/top-hero.jpg' );
+$catchcopy_en = fc_cravo_get_catchcopy_en();
+$catchcopy = fc_cravo_get_catchcopy();
 $next_match = new WP_Query( array(
 	'post_type'      => 'match',
 	'posts_per_page' => 1,
@@ -34,6 +36,12 @@ $news = new WP_Query( array(
 	'posts_per_page' => 3,
 	'post_status'    => 'publish',
 ) );
+$news_categories = get_terms( array(
+	'taxonomy'   => 'news_category',
+	'hide_empty' => true,
+	'orderby'    => 'name',
+	'order'      => 'ASC',
+) );
 ?>
 <style>
 :root {
@@ -42,15 +50,24 @@ $news = new WP_Query( array(
 }
 </style>
 <main id="main" class="site-main" tabindex="-1">
-	<section class="hero" <?php if ( $hero_image ) : ?>style="--hero-image:url('<?php echo esc_url( $hero_image ); ?>')"<?php else : ?>style="--hero-image:url('<?php echo esc_url( get_theme_file_uri( 'assets/images/hero-cravo.jpg' ) ); ?>')"<?php endif; ?>>
+	<section class="hero" style="--hero-image:url('<?php echo esc_url( $hero_image ); ?>')">
 		<div class="hero-overlay"></div>
 		<div class="container hero-inner">
 			<div class="hero-copy">
-				<p class="hero-kicker">FC OSAKA CRAVO</p>
-				<p class="hero-en"><?php echo esc_html( get_option( 'fc_cravo_catchcopy_en', 'CHALLENGE THE FUTURE.' ) ); ?></p>
-				<h1><?php echo esc_html( get_option( 'fc_cravo_catchcopy', '大阪から、女子サッカーの未来へ。' ) ); ?></h1>
+				<div class="hero-brand-lockup">
+					<img class="hero-brand-mark" src="<?php echo esc_url( get_theme_file_uri( 'assets/images/cravo-emblem.png' ) ); ?>" alt="" width="90" height="110">
+					<span class="hero-brand-rule" aria-hidden="true"></span>
+					<p class="hero-kicker">FC OSAKA CRAVO</p>
+				</div>
+				<p class="hero-en">
+					<?php if ( 'Challenge for the Future' === $catchcopy_en ) : ?>
+						<span>Challenge</span><span>for the Future</span>
+					<?php else : ?>
+						<span class="hero-en-custom"><?php echo esc_html( $catchcopy_en ); ?></span>
+					<?php endif; ?>
+				</p>
+				<h1><?php echo esc_html( $catchcopy ); ?></h1>
 			</div>
-			<img class="hero-emblem" src="<?php echo esc_url( get_theme_file_uri( 'assets/images/cravo-emblem.png' ) ); ?>" alt="FC大阪CRAVOエンブレム" width="180" height="219">
 		</div>
 	</section>
 
@@ -125,19 +142,22 @@ $news = new WP_Query( array(
 					</header>
 					<nav class="news-category-nav" aria-label="ニュースカテゴリー">
 						<a class="is-active" href="<?php echo esc_url( home_url( '/news/' ) ); ?>">すべて</a>
-						<a href="<?php echo esc_url( home_url( '/news/category/team/' ) ); ?>">トップチーム</a>
-						<a href="<?php echo esc_url( home_url( '/news/category/match/' ) ); ?>">試合</a>
-						<a href="<?php echo esc_url( home_url( '/news/category/event/' ) ); ?>">イベント</a>
-						<a href="<?php echo esc_url( home_url( '/news/category/player/' ) ); ?>">選手</a>
-						<a href="<?php echo esc_url( home_url( '/news/category/school/' ) ); ?>">スクール</a>
-						<a href="<?php echo esc_url( home_url( '/news/category/sponsor/' ) ); ?>">スポンサー</a>
+						<?php if ( ! is_wp_error( $news_categories ) ) : ?>
+							<?php foreach ( $news_categories as $news_category ) : ?>
+								<a href="<?php echo esc_url( add_query_arg( 'news_filter', $news_category->slug, home_url( '/news/' ) ) ); ?>"><?php echo esc_html( $news_category->name ); ?></a>
+							<?php endforeach; ?>
+						<?php endif; ?>
 					</nav>
 					<?php if ( $news->have_posts() ) : ?>
 						<div class="card-grid news-grid">
 							<?php while ( $news->have_posts() ) : $news->the_post(); ?>
 								<article class="card">
 									<?php if ( has_post_thumbnail() ) : ?><a href="<?php the_permalink(); ?>"><?php the_post_thumbnail( 'large', array( 'loading' => 'lazy' ) ); ?></a><?php endif; ?>
-									<div class="card-body"><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time><h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3></div>
+									<div class="card-body">
+										<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
+										<?php fc_cravo_render_news_category_links( get_the_ID() ); ?>
+										<h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
+									</div>
 								</article>
 							<?php endwhile; wp_reset_postdata(); ?>
 						</div>
@@ -209,66 +229,53 @@ $news = new WP_Query( array(
 		<div class="container">
 			<h2 id="instagram-title">INSTAGRAM</h2>
 			<?php
-			$instagram_left = new WP_Query( array(
-				'post_type'      => 'gallery',
-				'posts_per_page' => 12,
-				'post_status'    => 'publish',
-			) );
-			$instagram_right = new WP_Query( array(
-				'post_type'      => 'gallery',
-				'posts_per_page' => 12,
-				'post_status'    => 'publish',
-				'offset'         => 12,
-			) );
+			$instagram_posts        = fc_cravo_get_instagram_media( 'fc_cravo_instagram_access_token', 'fcosaka_cravo', 'FC大阪CRAVO' );
+			$instagram_school_posts = fc_cravo_get_instagram_media( 'fc_cravo_instagram_school_access_token', 'osakapioneu15', 'スクール' );
 			?>
 			<div class="instagram-account-grid">
 				<div class="instagram-account">
 					<h3>FC大阪CRAVO</h3>
 					<div class="instagram-grid">
-						<?php if ( $instagram_left->have_posts() ) : ?>
-							<?php while ( $instagram_left->have_posts() ) : $instagram_left->the_post(); ?>
+						<?php if ( is_wp_error( $instagram_posts ) ) : ?>
+							<?php if ( current_user_can( 'manage_options' ) ) : ?>
+								<p class="instagram-feed-notice" role="status"><?php echo esc_html( $instagram_posts->get_error_message() ); ?></p>
+							<?php endif; ?>
+						<?php elseif ( ! empty( $instagram_posts ) ) : ?>
+							<?php foreach ( $instagram_posts as $instagram_post ) : ?>
 								<article class="instagram-post">
-									<a href="<?php echo esc_url( get_permalink() ); ?>" aria-label="<?php echo esc_attr( get_the_title() ); ?>">
-										<?php if ( has_post_thumbnail() ) : ?>
-											<?php the_post_thumbnail( 'medium_large', array( 'loading' => 'lazy' ) ); ?>
-										<?php else : ?>
-											<span>投稿準備中</span>
-										<?php endif; ?>
+									<a href="<?php echo esc_url( $instagram_post['permalink'] ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( $instagram_post['alt'] . '（新しいタブで開きます）' ); ?>">
+										<img src="<?php echo esc_url( $instagram_post['image_url'] ); ?>" alt="<?php echo esc_attr( $instagram_post['alt'] ); ?>" loading="lazy" decoding="async">
 									</a>
 								</article>
-							<?php endwhile; wp_reset_postdata(); ?>
+							<?php endforeach; ?>
 						<?php else : ?>
-							<?php for ( $i = 0; $i < 12; $i++ ) : ?>
-								<article class="instagram-post instagram-post-placeholder"><span><?php echo esc_html( sprintf( '%02d', $i + 1 ) ); ?></span></article>
-							<?php endfor; ?>
+							<p class="instagram-feed-empty">Instagramの投稿はありません。</p>
 						<?php endif; ?>
 					</div>
-					<?php $instagram_left_url = trim( (string) get_option( 'fc_cravo_instagram_url' ) ); ?>
-					<a class="instagram-account-follow" href="<?php echo esc_url( $instagram_left_url ?: 'https://www.instagram.com/' ); ?>" target="_blank" rel="noopener noreferrer" aria-label="Instagramでフォロー（新しいタブで開きます）">Instagramでフォロー</a>
+					<?php $instagram_left_url = trim( (string) get_option( 'fc_cravo_instagram_url', 'https://www.instagram.com/fcosaka_cravo/' ) ) ?: 'https://www.instagram.com/fcosaka_cravo/'; ?>
+					<a class="instagram-account-follow" href="<?php echo esc_url( $instagram_left_url ); ?>" target="_blank" rel="noopener noreferrer" aria-label="FC大阪CRAVOのInstagramを新しいタブで開きます">Instagramでフォロー</a>
 				</div>
 				<div class="instagram-account">
 					<h3>スクール</h3>
 					<div class="instagram-grid">
-						<?php if ( $instagram_right->have_posts() ) : ?>
-							<?php while ( $instagram_right->have_posts() ) : $instagram_right->the_post(); ?>
+						<?php if ( is_wp_error( $instagram_school_posts ) ) : ?>
+							<?php if ( current_user_can( 'manage_options' ) ) : ?>
+								<p class="instagram-feed-notice" role="status"><?php echo esc_html( $instagram_school_posts->get_error_message() ); ?></p>
+							<?php endif; ?>
+						<?php elseif ( ! empty( $instagram_school_posts ) ) : ?>
+							<?php foreach ( $instagram_school_posts as $instagram_post ) : ?>
 								<article class="instagram-post">
-									<a href="<?php echo esc_url( get_permalink() ); ?>" aria-label="<?php echo esc_attr( get_the_title() ); ?>">
-										<?php if ( has_post_thumbnail() ) : ?>
-											<?php the_post_thumbnail( 'medium_large', array( 'loading' => 'lazy' ) ); ?>
-										<?php else : ?>
-											<span>投稿準備中</span>
-										<?php endif; ?>
+									<a href="<?php echo esc_url( $instagram_post['permalink'] ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( $instagram_post['alt'] . '（新しいタブで開きます）' ); ?>">
+										<img src="<?php echo esc_url( $instagram_post['image_url'] ); ?>" alt="<?php echo esc_attr( $instagram_post['alt'] ); ?>" loading="lazy" decoding="async">
 									</a>
 								</article>
-							<?php endwhile; wp_reset_postdata(); ?>
+							<?php endforeach; ?>
 						<?php else : ?>
-							<?php for ( $i = 0; $i < 12; $i++ ) : ?>
-								<article class="instagram-post instagram-post-placeholder"><span><?php echo esc_html( sprintf( '%02d', $i + 1 ) ); ?></span></article>
-							<?php endfor; ?>
+							<p class="instagram-feed-empty">Instagramの投稿はありません。</p>
 						<?php endif; ?>
 					</div>
-					<?php $instagram_right_url = trim( (string) get_option( 'fc_cravo_instagram_school_url' ) ); ?>
-					<a class="instagram-account-follow" href="<?php echo esc_url( $instagram_right_url ?: 'https://www.instagram.com/' ); ?>" target="_blank" rel="noopener noreferrer" aria-label="Instagramでフォロー（新しいタブで開きます）">Instagramでフォロー</a>
+					<?php $instagram_right_url = trim( (string) get_option( 'fc_cravo_instagram_school_url', 'https://www.instagram.com/osakapioneu15/' ) ) ?: 'https://www.instagram.com/osakapioneu15/'; ?>
+					<a class="instagram-account-follow" href="<?php echo esc_url( $instagram_right_url ); ?>" target="_blank" rel="noopener noreferrer" aria-label="スクールのInstagramを新しいタブで開きます">Instagramでフォロー</a>
 				</div>
 			</div>
 			<div class="instagram-actions">

@@ -185,17 +185,26 @@ function fc_cravo_entry_title_field( $post, $label ) {
 function fc_cravo_news_fields( $post ) {
 	wp_nonce_field( 'fc_cravo_save_news', 'fc_cravo_news_nonce' );
 	fc_cravo_entry_title_field( $post, 'ニュースタイトル' );
-	$tags       = wp_get_post_terms( $post->ID, 'news_tag', array( 'fields' => 'names' ) );
-	$current_category = wp_get_post_terms( $post->ID, 'news_category', array( 'fields' => 'ids' ) );
-	$category_options = array( '' => '選択してください' );
-	$category_terms   = get_terms( array( 'taxonomy' => 'news_category', 'hide_empty' => false ) );
-	if ( ! is_wp_error( $category_terms ) ) {
+	$current_category_ids = wp_get_post_terms( $post->ID, 'news_category', array( 'fields' => 'ids' ) );
+	$category_terms       = get_terms( array( 'taxonomy' => 'news_category', 'hide_empty' => false ) );
+	echo '<fieldset><legend><strong>ニュースカテゴリー（複数選択可）</strong></legend>';
+	echo '<p class="description">記事ごとの追加はできません。固定カテゴリーは「ニュース ＞ カテゴリー設定」から追加してください。</p>';
+	if ( is_wp_error( $current_category_ids ) ) {
+		echo '<p class="notice notice-error inline">現在のカテゴリーを読み込めませんでした。</p>';
+		$current_category_ids = array();
+	} else {
+		$current_category_ids = array_map( 'intval', $current_category_ids );
+	}
+	if ( is_wp_error( $category_terms ) ) {
+		echo '<p class="notice notice-error inline">カテゴリー一覧を読み込めませんでした。</p>';
+	} elseif ( empty( $category_terms ) ) {
+		echo '<p>カテゴリーがありません。<a href="' . esc_url( admin_url( 'edit-tags.php?taxonomy=news_category&post_type=news' ) ) . '">カテゴリーを追加</a></p>';
+	} else {
 		foreach ( $category_terms as $category_term ) {
-			$category_options[ (string) $category_term->term_id ] = $category_term->name;
+			echo '<p><label><input type="checkbox" name="fc_cravo_news_categories[]" value="' . esc_attr( $category_term->term_id ) . '"' . checked( in_array( (int) $category_term->term_id, $current_category_ids, true ), true, false ) . '> ' . esc_html( $category_term->name ) . '</label></p>';
 		}
 	}
-	fc_cravo_select_row( 'ニュースカテゴリー', 'fc_cravo_news_category', ( ! is_wp_error( $current_category ) && ! empty( $current_category ) ) ? (string) $current_category[0] : '', $category_options );
-	fc_cravo_field_row( 'ニュースタグ（カンマ区切り）', 'fc_cravo_news_tags', implode( ', ', is_wp_error( $tags ) ? array() : $tags ) );
+	echo '</fieldset>';
 	fc_cravo_editor_row( '記事本文', 'fc_cravo_post_content', get_post_field( 'post_content', $post->ID ), 'fc-cravo-news-content' );
 }
 
@@ -346,7 +355,7 @@ function fc_cravo_save_meta( $post_id ) {
 	}
 
 	$groups = array(
-		'news'    => array( 'fc_cravo_news_nonce', 'fc_cravo_save_news', array( 'entry_title', 'news_category', 'news_tags', 'post_content' ) ),
+		'news'    => array( 'fc_cravo_news_nonce', 'fc_cravo_save_news', array( 'entry_title', 'news_categories', 'post_content' ) ),
 		'player'  => array( 'fc_cravo_player_nonce', 'fc_cravo_save_player', array( 'profile_photo', 'player_name', 'english_name', 'kana_name', 'number', 'position', 'birth_date', 'birthplace', 'height', 'weight', 'dominant_foot', 'career', 'profile', 'history', 'honors', 'personality', 'order' ) ),
 		'staff'   => array( 'fc_cravo_staff_nonce', 'fc_cravo_save_staff', array( 'entry_title', 'role', 'career', 'order' ) ),
 		'match'   => array( 'fc_cravo_match_nonce', 'fc_cravo_save_match', array( 'entry_title', 'season', 'match_date', 'kickoff', 'opponent', 'venue', 'competition', 'score_home', 'score_away', 'location', 'match_status', 'post_content' ) ),
@@ -369,6 +378,25 @@ function fc_cravo_save_meta( $post_id ) {
 
 	foreach ( $fields as $field ) {
 		$key = 'fc_cravo_' . $field;
+		if ( 'news_categories' === $field ) {
+			$raw_categories = isset( $_POST[ $key ] ) && is_array( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : array();
+			$category_ids   = array();
+			foreach ( $raw_categories as $raw_category_id ) {
+				if ( ! is_scalar( $raw_category_id ) ) {
+					continue;
+				}
+				$category_id = absint( $raw_category_id );
+				if ( $category_id && term_exists( $category_id, 'news_category' ) ) {
+					$category_ids[] = $category_id;
+				}
+			}
+			$category_ids = array_values( array_unique( $category_ids ) );
+			$result       = wp_set_post_terms( $post_id, $category_ids, 'news_category', false );
+			if ( is_wp_error( $result ) ) {
+				error_log( sprintf( 'Unable to save news categories for post %d: %s', $post_id, $result->get_error_message() ) );
+			}
+			continue;
+		}
 		if ( isset( $_POST[ $key ] ) ) {
 			$raw_value = wp_unslash( $_POST[ $key ] );
 			if ( 'profile_photo' === $field ) {
@@ -383,12 +411,6 @@ function fc_cravo_save_meta( $post_id ) {
 				remove_action( 'save_post', 'fc_cravo_save_meta' );
 				wp_update_post( array( 'ID' => $post_id, 'post_content' => $value ) );
 				add_action( 'save_post', 'fc_cravo_save_meta' );
-			}
-			if ( 'news_category' === $field ) {
-				wp_set_post_terms( $post_id, $value ? array( (int) $value ) : array(), 'news_category', false );
-			} elseif ( 'news_tags' === $field ) {
-				$terms = array_filter( array_map( 'trim', explode( ',', $value ) ) );
-				wp_set_post_terms( $post_id, $terms, 'news_tag', false );
 			}
 		}
 	}

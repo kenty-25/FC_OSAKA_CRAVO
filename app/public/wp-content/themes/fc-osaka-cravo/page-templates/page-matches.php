@@ -51,7 +51,7 @@ $matches = new WP_Query( $match_args );
 ?>
 <main id="main" class="site-main" tabindex="-1">
 	<section class="dedicated-hero">
-		<div class="container"><p>MATCH</p><h1>試合情報</h1></div>
+		<div class="container"><p>MATCH</p><?php fc_cravo_page_breadcrumb( '試合情報' ); ?><h1>試合情報</h1></div>
 	</section>
 	<section class="section">
 		<div class="container">

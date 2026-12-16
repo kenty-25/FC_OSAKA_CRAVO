@@ -33,6 +33,24 @@ function fc_cravo_add_management_dashboard() {
 }
 add_action( 'admin_menu', 'fc_cravo_add_management_dashboard' );
 
+function fc_cravo_sanitize_instagram_access_token( $value ) {
+	return fc_cravo_sanitize_instagram_token_option( $value, 'fc_cravo_instagram_access_token', 'fc_cravo_instagram_token_refreshed_at' );
+}
+
+function fc_cravo_sanitize_school_instagram_access_token( $value ) {
+	return fc_cravo_sanitize_instagram_token_option( $value, 'fc_cravo_instagram_school_access_token', 'fc_cravo_instagram_school_token_refreshed_at' );
+}
+
+function fc_cravo_sanitize_instagram_token_option( $value, $token_option, $refreshed_option ) {
+	$value = sanitize_text_field( trim( (string) $value ) );
+	if ( '' === $value ) {
+		return (string) get_option( $token_option, '' );
+	}
+
+	update_option( $refreshed_option, time(), false );
+	return $value;
+}
+
 function fc_cravo_render_management_dashboard() {
 	if ( ! current_user_can( 'edit_posts' ) ) {
 		wp_die( esc_html__( 'この管理画面を表示する権限がありません。', 'fc-osaka-cravo' ) );
@@ -71,6 +89,106 @@ function fc_cravo_render_management_dashboard() {
 	<?php
 }
 
+function fc_cravo_sponsorship_sections() {
+	return array(
+		'concept' => array(
+			'label' => 'コンセプト',
+			'samples' => array(
+				array( '地域とともに、挑戦を未来へ。', '選手の挑戦と、子どもたちがサッカーに親しむ機会を、地域の皆さまとともに育みます。' ),
+			),
+		),
+		'values' => array(
+			'label' => 'チームバリュー',
+			'samples' => array(
+				array( '挑戦を支える', '選手が目標に向かって取り組める環境を、ともにつくります。' ),
+				array( '地域とつながる', 'クラブの活動を通じて、地域の皆さまとのつながりを大切にします。' ),
+				array( '未来を育む', '女子サッカーに親しむ次世代へ、挑戦する楽しさを届けます。' ),
+			),
+		),
+		'benefits' => array(
+			'label' => 'パートナーシップの価値',
+			'samples' => array(
+				array( 'クラブとともに発信', '企業・団体の皆さまの想いを伝える方法を一緒に考えます。' ),
+				array( '地域との接点', '地域との交流につながる取り組みについてご相談いただけます。' ),
+				array( '次世代への応援', '女子サッカーに親しむ子どもたちの未来をともに支えます。' ),
+			),
+		),
+		'activation' => array(
+			'label' => '企業課題に応じた活用',
+			'samples' => array(
+				array( '企業の想いを伝える', '地域やスポーツへの想いを伝える取り組みを検討します。' ),
+				array( '地域との交流を深める', '地域との関係づくりに向けた活動の可能性を一緒に考えます。' ),
+			),
+		),
+		'plans' => array(
+			'label' => 'パートナーシッププラン',
+			'samples' => array(
+				array( 'プラン例 A', '支援内容・費用は検討中です。' ),
+				array( 'プラン例 B', '支援内容・費用は検討中です。' ),
+			),
+		),
+		'scenes' => array(
+			'label' => 'パートナー活用シーン',
+			'samples' => array(
+				array( 'クラブの活動を応援', '選手の挑戦を支える取り組みを検討します。' ),
+				array( '地域活動との連携', '地域の皆さまとの交流に向けた活動を検討します。' ),
+			),
+		),
+		'flow' => array(
+			'label' => 'お問い合わせ後の流れ',
+			'samples' => array(
+				array( 'お問い合わせ', 'フォームからご希望やご質問をお聞かせください。' ),
+				array( 'ヒアリング', '目的やご予算、ご希望を伺います。' ),
+				array( 'ご提案', 'ご相談内容に合わせて支援の形をご案内します。' ),
+				array( 'パートナー開始', '合意した内容でクラブと一緒に活動をスタートします。' ),
+			),
+		),
+		'faq' => array(
+			'label' => 'よくある質問',
+			'samples' => array(
+				array( '具体的な内容が決まっていなくても相談できますか？', 'はい。ご希望やご質問をお気軽にお知らせください。' ),
+				array( '協賛の内容や費用はどのように決まりますか？', 'ご希望を伺い、支援の内容についてご相談します。' ),
+			),
+		),
+	);
+}
+
+function fc_cravo_sponsorship_entries( $key, $section ) {
+	$value = trim( (string) get_option( 'fc_cravo_sponsorship_' . $key, '' ) );
+	if ( '' === $value ) {
+		return array( 'items' => $section['samples'], 'sample' => true );
+	}
+
+	$items = array();
+	foreach ( preg_split( '/\R/u', $value ) as $line ) {
+		if ( '' === trim( $line ) ) {
+			continue;
+		}
+		$parts = array_map( 'trim', explode( '｜', $line, 2 ) );
+		if ( 2 !== count( $parts ) || '' === $parts[0] || '' === $parts[1] ) {
+			error_log( 'Invalid sponsorship section data: ' . $key );
+			return array( 'items' => array(), 'sample' => false );
+		}
+		$items[] = $parts;
+	}
+	return array( 'items' => $items, 'sample' => false );
+}
+
+function fc_cravo_sanitize_sponsorship_section( $value, $option ) {
+	$value = sanitize_textarea_field( $value );
+	foreach ( preg_split( '/\R/u', $value ) as $line ) {
+		if ( '' === trim( $line ) ) {
+			continue;
+		}
+		$parts = array_map( 'trim', explode( '｜', $line, 2 ) );
+		if ( 2 !== count( $parts ) || '' === $parts[0] || '' === $parts[1] ) {
+			add_settings_error( $option, 'invalid_sponsorship_entry', 'スポンサー募集ページの入力形式を確認してください。各行は「見出し｜説明」の形式で入力します。', 'error' );
+			return get_option( $option, '' );
+		}
+	}
+	return $value;
+}
+
 function fc_cravo_register_settings() {
 	$options = array(
 		'fc_cravo_primary_color',
@@ -106,9 +224,19 @@ function fc_cravo_register_settings() {
 		$textarea_options = array( 'fc_cravo_partner_hero_title', 'fc_cravo_partner_hero_lead' );
 		register_setting( 'fc_cravo_settings', $option, array( 'sanitize_callback' => in_array( $option, $textarea_options, true ) ? 'sanitize_textarea_field' : 'sanitize_text_field' ) );
 	}
+	register_setting( 'fc_cravo_settings', 'fc_cravo_instagram_access_token', array( 'sanitize_callback' => 'fc_cravo_sanitize_instagram_access_token' ) );
+	register_setting( 'fc_cravo_settings', 'fc_cravo_instagram_school_access_token', array( 'sanitize_callback' => 'fc_cravo_sanitize_school_instagram_access_token' ) );
 	for ( $index = 1; $index <= 4; $index++ ) {
 		register_setting( 'fc_cravo_settings', 'fc_cravo_partner_theme_' . $index . '_title', array( 'sanitize_callback' => 'sanitize_text_field' ) );
 		register_setting( 'fc_cravo_settings', 'fc_cravo_partner_theme_' . $index . '_text', array( 'sanitize_callback' => 'sanitize_text_field' ) );
+	}
+	foreach ( fc_cravo_sponsorship_sections() as $key => $section ) {
+		$option = 'fc_cravo_sponsorship_' . $key;
+		register_setting( 'fc_cravo_settings', $option, array(
+			'sanitize_callback' => function ( $value ) use ( $option ) {
+				return fc_cravo_sanitize_sponsorship_section( $value, $option );
+			},
+		) );
 	}
 }
 add_action( 'admin_init', 'fc_cravo_register_settings' );
@@ -127,11 +255,13 @@ function fc_cravo_render_theme_settings() {
 				<tr><th><label for="fc_cravo_primary_color">メインカラー</label></th><td><input type="text" id="fc_cravo_primary_color" name="fc_cravo_primary_color" value="<?php echo esc_attr( get_option( 'fc_cravo_primary_color', '#111827' ) ); ?>" class="regular-text"></td></tr>
 				<tr><th><label for="fc_cravo_accent_color">アクセントカラー</label></th><td><input type="text" id="fc_cravo_accent_color" name="fc_cravo_accent_color" value="<?php echo esc_attr( get_option( 'fc_cravo_accent_color', '#ED028B' ) ); ?>" class="regular-text"><p class="description">エンブレムを基準にしたクラブのピンクです。</p></td></tr>
 				<tr><th><label for="fc_cravo_secondary_color">サブカラー（水色）</label></th><td><input type="text" id="fc_cravo_secondary_color" name="fc_cravo_secondary_color" value="<?php echo esc_attr( get_option( 'fc_cravo_secondary_color', '#6DC9F2' ) ); ?>" class="regular-text"><p class="description">エンブレムを基準にしたクラブの水色です。</p></td></tr>
-				<tr><th><label for="fc_cravo_catchcopy_en">英字キャッチコピー</label></th><td><input type="text" id="fc_cravo_catchcopy_en" name="fc_cravo_catchcopy_en" value="<?php echo esc_attr( get_option( 'fc_cravo_catchcopy_en', 'CHALLENGE THE FUTURE.' ) ); ?>" class="regular-text"></td></tr>
-				<tr><th><label for="fc_cravo_catchcopy">日本語キャッチコピー</label></th><td><input type="text" id="fc_cravo_catchcopy" name="fc_cravo_catchcopy" value="<?php echo esc_attr( get_option( 'fc_cravo_catchcopy', '大阪から、女子サッカーの未来へ。' ) ); ?>" class="regular-text"></td></tr>
+				<tr><th><label for="fc_cravo_catchcopy_en">英字キャッチコピー</label></th><td><input type="text" id="fc_cravo_catchcopy_en" name="fc_cravo_catchcopy_en" value="<?php echo esc_attr( fc_cravo_get_catchcopy_en() ); ?>" class="regular-text"></td></tr>
+				<tr><th><label for="fc_cravo_catchcopy">日本語キャッチコピー</label></th><td><input type="text" id="fc_cravo_catchcopy" name="fc_cravo_catchcopy" value="<?php echo esc_attr( fc_cravo_get_catchcopy() ); ?>" class="regular-text"></td></tr>
 				<tr><th><label for="fc_cravo_shop_url">グッズショップURL</label></th><td><input type="url" id="fc_cravo_shop_url" name="fc_cravo_shop_url" value="<?php echo esc_attr( get_option( 'fc_cravo_shop_url' ) ); ?>" class="regular-text"></td></tr>
-				<tr><th><label for="fc_cravo_instagram_url">Instagram URL</label></th><td><input type="url" id="fc_cravo_instagram_url" name="fc_cravo_instagram_url" value="<?php echo esc_attr( get_option( 'fc_cravo_instagram_url' ) ); ?>" class="regular-text"></td></tr>
-				<tr><th><label for="fc_cravo_instagram_school_url">スクールInstagram URL</label></th><td><input type="url" id="fc_cravo_instagram_school_url" name="fc_cravo_instagram_school_url" value="<?php echo esc_attr( get_option( 'fc_cravo_instagram_school_url' ) ); ?>" class="regular-text"></td></tr>
+				<tr><th><label for="fc_cravo_instagram_url">Instagram URL</label></th><td><input type="url" id="fc_cravo_instagram_url" name="fc_cravo_instagram_url" value="<?php echo esc_attr( get_option( 'fc_cravo_instagram_url' ) ?: 'https://www.instagram.com/fcosaka_cravo/' ); ?>" class="regular-text"></td></tr>
+				<tr><th><label for="fc_cravo_instagram_access_token">FC大阪CRAVO Instagram APIアクセストークン</label></th><td><input type="password" id="fc_cravo_instagram_access_token" name="fc_cravo_instagram_access_token" value="" class="regular-text" autocomplete="new-password"><p class="description">MetaアプリでFC大阪CRAVOアカウントから発行した長期アクセストークンを入力してください。既存トークンは表示されません。空欄で保存すると現在の設定を保持します。設定状態: <?php echo '' !== trim( (string) get_option( 'fc_cravo_instagram_access_token', '' ) ) ? '設定済み' : '未設定'; ?></p><p class="description">「instagram_business_basic」権限が必要です。トークンは約30日ごとに自動更新します。<a href="https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/get-started/" target="_blank" rel="noopener noreferrer">Meta公式の設定手順（新しいタブで開きます）</a></p></td></tr>
+				<tr><th><label for="fc_cravo_instagram_school_url">スクールInstagram URL</label></th><td><input type="url" id="fc_cravo_instagram_school_url" name="fc_cravo_instagram_school_url" value="<?php echo esc_attr( get_option( 'fc_cravo_instagram_school_url' ) ?: 'https://www.instagram.com/osakapioneu15/' ); ?>" class="regular-text"></td></tr>
+				<tr><th><label for="fc_cravo_instagram_school_access_token">スクール Instagram APIアクセストークン</label></th><td><input type="password" id="fc_cravo_instagram_school_access_token" name="fc_cravo_instagram_school_access_token" value="" class="regular-text" autocomplete="new-password"><p class="description">スクールアカウント（osakapioneu15）から発行した長期アクセストークンを入力してください。既存トークンは表示されません。空欄で保存すると現在の設定を保持します。設定状態: <?php echo '' !== trim( (string) get_option( 'fc_cravo_instagram_school_access_token', '' ) ) ? '設定済み' : '未設定'; ?></p><p class="description">「instagram_business_basic」権限が必要です。トークンは約30日ごとに自動更新します。</p></td></tr>
 				<tr><th><label for="fc_cravo_x_url">X URL</label></th><td><input type="url" id="fc_cravo_x_url" name="fc_cravo_x_url" value="<?php echo esc_attr( get_option( 'fc_cravo_x_url' ) ); ?>" class="regular-text"></td></tr>
 				<tr><th><label for="fc_cravo_youtube_url">YouTube URL</label></th><td><input type="url" id="fc_cravo_youtube_url" name="fc_cravo_youtube_url" value="<?php echo esc_attr( get_option( 'fc_cravo_youtube_url' ) ); ?>" class="regular-text"></td></tr>
 				<tr><th><label for="fc_cravo_tiktok_url">TikTok URL</label></th><td><input type="url" id="fc_cravo_tiktok_url" name="fc_cravo_tiktok_url" value="<?php echo esc_attr( get_option( 'fc_cravo_tiktok_url' ) ); ?>" class="regular-text"></td></tr>
@@ -154,6 +284,11 @@ function fc_cravo_render_theme_settings() {
 				<tr><th><label for="fc_cravo_partner_hero_lead">ページ上部説明文</label></th><td><textarea id="fc_cravo_partner_hero_lead" name="fc_cravo_partner_hero_lead" rows="3" class="large-text"><?php echo esc_textarea( get_option( 'fc_cravo_partner_hero_lead', 'FC大阪CRAVOは、選手が挑戦できる環境と、地域の子どもたちがサッカーに出会える場所をつくっています。その歩みをともに支えてくださる皆さまに、心より感謝申し上げます。' ) ); ?></textarea></td></tr>
 				<?php foreach ( array( 1 => '競技環境の充実', 2 => '地域とのつながり', 3 => '女子サッカーの発展', 4 => '企業との共創' ) as $theme_index => $default_theme ) : ?>
 					<tr><th><label for="fc_cravo_partner_theme_<?php echo esc_attr( $theme_index ); ?>_title">共創テーマ <?php echo esc_html( $theme_index ); ?> 見出し</label></th><td><input type="text" id="fc_cravo_partner_theme_<?php echo esc_attr( $theme_index ); ?>_title" name="fc_cravo_partner_theme_<?php echo esc_attr( $theme_index ); ?>_title" value="<?php echo esc_attr( get_option( 'fc_cravo_partner_theme_' . $theme_index . '_title', $default_theme ) ); ?>" class="regular-text"><br><input type="text" name="fc_cravo_partner_theme_<?php echo esc_attr( $theme_index ); ?>_text" value="<?php echo esc_attr( get_option( 'fc_cravo_partner_theme_' . $theme_index . '_text', '' ) ); ?>" placeholder="説明文" class="regular-text"></td></tr>
+				<?php endforeach; ?>
+				<tr><th colspan="2"><h2>スポンサー募集ページ</h2><p class="description">各行に「見出し｜説明」を入力してください。質問は「質問｜回答」です。空欄の項目はサンプルを表示します。正式内容を登録すると、その項目のサンプルに代わって表示されます。</p></th></tr>
+				<?php foreach ( fc_cravo_sponsorship_sections() as $key => $section ) : ?>
+					<?php $option = 'fc_cravo_sponsorship_' . $key; ?>
+					<tr><th><label for="<?php echo esc_attr( $option ); ?>"><?php echo esc_html( $section['label'] ); ?></label></th><td><textarea id="<?php echo esc_attr( $option ); ?>" name="<?php echo esc_attr( $option ); ?>" rows="4" class="large-text"><?php echo esc_textarea( get_option( $option, '' ) ); ?></textarea><p class="description">1行につき1項目。例：<?php echo esc_html( implode( '｜', $section['samples'][0] ) ); ?></p></td></tr>
 				<?php endforeach; ?>
 			</table>
 			<?php submit_button(); ?>

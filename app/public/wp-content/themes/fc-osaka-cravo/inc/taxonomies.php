@@ -14,25 +14,21 @@ function fc_cravo_register_taxonomies() {
 		'news_category',
 		array( 'news' ),
 		array(
-			'label'        => __( 'ニュースカテゴリー', 'fc-osaka-cravo' ),
-			'public'       => true,
-			'hierarchical' => true,
-			'show_in_rest' => true,
-			'show_admin_column' => true,
-			'rewrite'      => array( 'slug' => 'news/category', 'with_front' => false ),
-		)
-	);
-
-	register_taxonomy(
-		'news_tag',
-		array( 'news' ),
-		array(
-			'label'             => __( 'ニュースタグ', 'fc-osaka-cravo' ),
+			'labels'            => array(
+				'name'          => __( 'ニュースカテゴリー', 'fc-osaka-cravo' ),
+				'singular_name' => __( 'ニュースカテゴリー', 'fc-osaka-cravo' ),
+				'menu_name'     => __( 'カテゴリー設定', 'fc-osaka-cravo' ),
+				'all_items'     => __( 'カテゴリー一覧', 'fc-osaka-cravo' ),
+				'edit_item'     => __( 'カテゴリーを編集', 'fc-osaka-cravo' ),
+				'add_new_item'  => __( 'カテゴリーを追加', 'fc-osaka-cravo' ),
+				'new_item_name' => __( 'カテゴリー名', 'fc-osaka-cravo' ),
+			),
 			'public'            => true,
-			'hierarchical'      => false,
-			'show_in_rest'      => true,
+			'hierarchical'      => true,
+			'show_in_rest'      => false,
 			'show_admin_column' => true,
-			'rewrite'           => array( 'slug' => 'news/tag', 'with_front' => false ),
+			'meta_box_cb'       => false,
+			'rewrite'           => array( 'slug' => 'news/category', 'with_front' => false ),
 		)
 	);
 

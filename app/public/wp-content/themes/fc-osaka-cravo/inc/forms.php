@@ -207,7 +207,7 @@ function fc_cravo_partner_form_shortcode() {
 			<?php fc_cravo_form_field( 'fc_name', '担当者名' ); ?>
 			<?php fc_cravo_form_field( 'fc_email', 'メールアドレス', 'email' ); ?>
 			<?php fc_cravo_form_field( 'fc_phone', '電話番号', 'tel', false ); ?>
-			<?php fc_cravo_form_field( 'fc_plan', '協賛希望プラン' ); ?>
+			<?php fc_cravo_form_field( 'fc_plan', '協賛希望プラン', 'text', false ); ?>
 			<?php fc_cravo_form_field( 'fc_budget', '予算', 'text', false ); ?>
 		</div>
 		<?php fc_cravo_textarea_field( 'fc_message', '問い合わせ内容' ); ?>

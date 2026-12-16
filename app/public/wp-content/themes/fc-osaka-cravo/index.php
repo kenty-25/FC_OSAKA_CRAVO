@@ -2,6 +2,9 @@
 get_header();
 ?>
 <main id="main" class="site-main" tabindex="-1">
+	<?php if ( is_post_type_archive( 'gallery' ) ) : ?>
+		<section class="dedicated-hero"><div class="container"><p>GALLERY</p><?php fc_cravo_page_breadcrumb( 'フォトギャラリー' ); ?><h1>フォトギャラリー</h1></div></section>
+	<?php endif; ?>
 	<div class="container content-width">
 		<?php if ( have_posts() ) : ?>
 			<div class="card-grid">
@@ -20,7 +23,7 @@ get_header();
 			</div>
 			<?php the_posts_pagination(); ?>
 		<?php else : ?>
-			<section class="empty-state"><h1><?php esc_html_e( '記事がありません', 'fc-osaka-cravo' ); ?></h1></section>
+			<section class="empty-state"><?php if ( is_post_type_archive( 'gallery' ) ) : ?><p><?php esc_html_e( '画像を準備中です。', 'fc-osaka-cravo' ); ?></p><?php else : ?><h1><?php esc_html_e( '記事がありません', 'fc-osaka-cravo' ); ?></h1><?php endif; ?></section>
 		<?php endif; ?>
 	</div>
 </main>

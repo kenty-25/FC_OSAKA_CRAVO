@@ -21,10 +21,11 @@ $partner_hero_lead = get_option( 'fc_cravo_partner_hero_lead', 'FC大阪CRAVOは
 ?>
 <main id="main" class="site-main" tabindex="-1">
 	<section class="partner-hero">
-		<div class="container partner-hero-content"><p><?php echo esc_html( $partner_hero_label ); ?></p><span class="partner-intro-kicker"><?php echo esc_html( $partner_hero_kicker ); ?></span><h1><?php echo nl2br( esc_html( $partner_hero_title ) ); ?></h1><span class="partner-hero-lead"><?php echo esc_html( $partner_hero_lead ); ?></span></div>
+		<div class="container partner-hero-content"><p><?php echo esc_html( $partner_hero_label ); ?></p><?php fc_cravo_page_breadcrumb( 'パートナー' ); ?><h1><?php echo nl2br( esc_html( $partner_hero_title ) ); ?></h1></div>
 	</section>
 	<section class="partner-list section">
 		<div class="container">
+			<div class="partner-page-intro"><p class="partner-intro-kicker"><?php echo esc_html( $partner_hero_kicker ); ?></p><p><?php echo esc_html( $partner_hero_lead ); ?></p></div>
 			<header class="section-heading"><p>WITH CRAVO</p><h2>CRAVOと歩む皆さま</h2></header>
 			<?php if ( $partner_ranks && ! is_wp_error( $partner_ranks ) ) : ?>
 				<?php foreach ( $partner_ranks as $rank ) : ?>

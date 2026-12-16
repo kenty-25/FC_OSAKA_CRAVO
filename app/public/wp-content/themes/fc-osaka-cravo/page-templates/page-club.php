@@ -15,13 +15,13 @@ $phone = get_option( 'fc_cravo_phone' );
 $address = get_option( 'fc_cravo_address' );
 $mission = get_option( 'fc_cravo_mission', 'サッカーを通じて地域に愛されるクラブを目指す' );
 $vision = get_option( 'fc_cravo_vision', '大阪から、なでしこリーグへ。' );
-$catchcopy = get_option( 'fc_cravo_catchcopy', '大阪から、女子サッカーの未来へ。' );
-$catchcopy_en = get_option( 'fc_cravo_catchcopy_en', 'CHALLENGE THE FUTURE.' );
+$catchcopy = fc_cravo_get_catchcopy();
+$catchcopy_en = fc_cravo_get_catchcopy_en();
 $primary_color = sanitize_hex_color( get_option( 'fc_cravo_primary_color', '#111827' ) ) ?: '#111827';
 $accent_color = sanitize_hex_color( get_option( 'fc_cravo_accent_color', '#ED028B' ) ) ?: '#ED028B';
 $secondary_color = sanitize_hex_color( get_option( 'fc_cravo_secondary_color', '#6DC9F2' ) ) ?: '#6DC9F2';
 $social_links = array(
-	'Instagram' => get_option( 'fc_cravo_instagram_url' ),
+	'Instagram' => get_option( 'fc_cravo_instagram_url' ) ?: 'https://www.instagram.com/fcosaka_cravo/',
 	'X'         => get_option( 'fc_cravo_x_url' ),
 	'YouTube'   => get_option( 'fc_cravo_youtube_url' ),
 	'TikTok'    => get_option( 'fc_cravo_tiktok_url' ),
@@ -35,6 +35,7 @@ $hometown_parts = array_filter( array_map( 'trim', explode( '・', $hometown ) )
 		<div class="container club-hero-inner">
 			<div>
 				<p>CLUB PROFILE</p>
+				<?php fc_cravo_page_breadcrumb( 'クラブについて' ); ?>
 				<h1>クラブについて</h1>
 			</div>
 			<img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/cravo-emblem.png' ) ); ?>" alt="" width="150" height="183">
@@ -51,6 +52,25 @@ $hometown_parts = array_filter( array_map( 'trim', explode( '・', $hometown ) )
 				<h2><?php echo esc_html( $club_name ); ?></h2>
 				<p class="club-profile-en"><?php echo esc_html( $club_name_en ); ?></p>
 				<p><?php echo esc_html( $club_name ); ?>は、<?php echo esc_html( $foundation ); ?>に大阪府守口市で誕生した女子サッカークラブです。競技力と人間力を育成し、地域に愛されるクラブを目指しています。</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="club-coach" aria-labelledby="club-coach-title">
+		<div class="container club-coach-layout">
+			<div class="club-coach-photo">
+				<img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/coach-sho-nishihara.jpg' ) ); ?>" alt="FC大阪CRAVO監督 西原翔" width="1000" height="666" loading="lazy" decoding="async">
+			</div>
+			<div class="club-coach-copy">
+				<p class="eyebrow">HEAD COACH</p>
+				<h2 id="club-coach-title">監督紹介</h2>
+				<h3 class="club-coach-name">西原 翔</h3>
+				<p class="club-coach-role">Sho Nishihara / Head Coach</p>
+				<dl class="club-coach-credentials">
+					<div><dt>ライセンス</dt><dd>JFA公認B級ライセンス</dd></div>
+					<div><dt>指導歴</dt><dd>女子社会人・育成年代で7年以上の指導経験</dd></div>
+				</dl>
+				<p class="club-coach-message">一人ひとりの特徴を見極め、技術・戦術・メンタルの三側面から成長を後押しします。勝利を目指す厳しさと、サッカーを楽しむ姿勢の両立がCRAVOのスタイルです。</p>
 			</div>
 		</div>
 	</section>
@@ -76,9 +96,15 @@ $hometown_parts = array_filter( array_map( 'trim', explode( '・', $hometown ) )
 		<div class="container">
 			<header class="section-heading"><p>TEAM SLOGAN</p><h2>チームスローガン</h2></header>
 			<div class="club-slogan-display">
-				<p><?php echo esc_html( $catchcopy_en ); ?></p>
-				<h3><?php echo esc_html( $catchcopy ); ?></h3>
-				<div><span>スローガンコンセプト</span><strong><?php echo esc_html( $mission ); ?></strong></div>
+				<div class="club-slogan-title">
+					<span class="club-slogan-index">FC OSAKA CRAVO <b>/</b> OUR SLOGAN</span>
+					<p><?php echo esc_html( $catchcopy_en ); ?></p>
+					<span class="club-slogan-rule" aria-hidden="true"></span>
+				</div>
+				<div class="club-slogan-copy">
+					<h3><?php echo esc_html( $catchcopy ); ?></h3>
+					<div class="club-slogan-purpose"><span>OUR PURPOSE</span><strong><?php echo esc_html( $mission ); ?></strong></div>
+				</div>
 			</div>
 		</div>
 	</section>
@@ -149,24 +175,44 @@ $hometown_parts = array_filter( array_map( 'trim', explode( '・', $hometown ) )
 
 	<section class="club-history">
 		<div class="container">
-			<header class="section-heading"><p>HISTORY</p><h2>クラブヒストリー</h2></header>
+			<header class="section-heading"><p>HISTORY</p><h2>クラブの歩み</h2></header>
 			<p class="history-lead">クラブの歩みを、地域とのつながりとともにご紹介します。<br>これまでの経験を力に変え、次の挑戦へ進んでいきます。</p>
 			<div class="history-timeline" aria-label="FC大阪CRAVOの歩み">
 				<article>
 					<time>2013</time><span aria-hidden="true"></span>
-					<div><h3>クラブ創設</h3><p>守口市を拠点に活動を開始。</p></div>
+					<div><h3>FC大阪の女子チームとして創設</h3><p>関西女子サッカーリーグ3部でスタート。</p></div>
 				</article>
 				<article>
-					<time>育成</time><span aria-hidden="true"></span>
-					<div><h3>スクール活動</h3><p>女子サッカーの育成年代を対象としたスクール活動を展開。</p></div>
+					<time>2014</time><span aria-hidden="true"></span>
+					<div><h3>関西女子サッカーリーグ2部へ</h3></div>
 				</article>
 				<article>
-					<time>地域</time><span aria-hidden="true"></span>
-					<div><h3>地域貢献活動</h3><p>守口市・門真市を中心に地域活動を拡大。</p></div>
+					<time>2019</time><span aria-hidden="true"></span>
+					<div><h3>関西女子サッカーリーグ2部 2位</h3></div>
 				</article>
 				<article>
-					<time>NOW</time><span aria-hidden="true"></span>
-					<div><h3>リーグ参入を目指す挑戦</h3><p>選手・スタッフ・パートナーとともに、クラブ価値の向上を進めています。</p></div>
+					<time>2020</time><span aria-hidden="true"></span>
+					<div><h3>関西女子サッカーリーグ1部へ昇格</h3><p>初年度で2位（5勝0敗4分）。</p></div>
+				</article>
+				<article>
+					<time>2021</time><span aria-hidden="true"></span>
+					<div><h3>関西女子サッカーリーグ1部 2位</h3><p>2年連続で2位を記録。</p></div>
+				</article>
+				<article>
+					<time>2023</time><span aria-hidden="true"></span>
+					<div><h3>西原翔が監督に就任</h3><p>クラブ創設10周年。</p></div>
+				</article>
+				<article>
+					<time>2024</time><span aria-hidden="true"></span>
+					<div><h3>クラブの独立運営を開始</h3></div>
+				</article>
+				<article>
+					<time>2025</time><span aria-hidden="true"></span>
+					<div><h3>八尾市に女子サッカースクールを開校</h3><p>4月、リノアス八尾に開校。OSAKAPIONE U-15と育成連携。</p></div>
+				</article>
+				<article>
+					<time>2026</time><span aria-hidden="true"></span>
+					<div><h3>八尾市長を表敬訪問</h3><p>八尾をホームタウンとする連携を推進中。</p></div>
 				</article>
 			</div>
 		</div>
@@ -190,12 +236,10 @@ $hometown_parts = array_filter( array_map( 'trim', explode( '・', $hometown ) )
 					<article>
 						<span class="facility-index">01</span>
 						<div><small>HOME STADIUM</small><h3>ホームスタジアム</h3><p>公式情報を準備中です。</p></div>
-						<b aria-hidden="true">↗</b>
 					</article>
 					<article>
 						<span class="facility-index">02</span>
 						<div><small>TRAINING BASE</small><h3>練習拠点</h3><p>活動拠点の情報を準備中です。</p></div>
-						<b aria-hidden="true">↗</b>
 					</article>
 				</div>
 			</div>

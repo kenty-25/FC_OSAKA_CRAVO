@@ -12,7 +12,7 @@ $gallery = new WP_Query( array(
 ) );
 ?>
 <main id="main" class="site-main" tabindex="-1">
-	<section class="dedicated-hero"><div class="container"><p>GALLERY</p><h1>フォトギャラリー</h1></div></section>
+	<section class="dedicated-hero"><div class="container"><p>GALLERY</p><?php fc_cravo_page_breadcrumb( 'フォトギャラリー' ); ?><h1>フォトギャラリー</h1></div></section>
 	<section class="section"><div class="container">
 		<?php if ( $gallery->have_posts() ) : ?>
 			<div class="gallery-grid">

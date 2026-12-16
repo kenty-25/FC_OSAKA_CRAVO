@@ -45,7 +45,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/cravo-emblem.png' ) ); ?>" width="56" height="68" alt="">
 				<span>FC大阪CRAVO</span>
 			</a>
-			<p><?php echo esc_html( get_option( 'fc_cravo_catchcopy', '大阪から、女子サッカーの未来へ。' ) ); ?></p>
+			<p><?php echo esc_html( fc_cravo_get_catchcopy() ); ?></p>
 		</div>
 		<nav aria-label="<?php esc_attr_e( 'フッターナビゲーション', 'fc-osaka-cravo' ); ?>">
 			<?php

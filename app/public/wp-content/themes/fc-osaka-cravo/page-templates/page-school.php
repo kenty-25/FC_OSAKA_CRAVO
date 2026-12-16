@@ -17,7 +17,7 @@ $is_personal  = 'lesson' === $post_type || 'personal' === $request_path;
 ?>
 <main id="main" class="site-main" tabindex="-1">
 	<section class="dedicated-hero">
-		<div class="container"><p><?php echo $is_personal ? 'PERSONAL LESSON' : 'ACADEMY'; ?></p><h1><?php echo $is_personal ? 'パーソナルレッスン' : 'アカデミー'; ?></h1><span><?php echo $is_personal ? '一人ひとりの課題に合わせた個別指導' : 'スクールとパーソナルレッスン'; ?></span></div>
+		<div class="container"><p><?php echo $is_personal ? 'PERSONAL LESSON' : 'ACADEMY'; ?></p><?php fc_cravo_page_breadcrumb( $is_personal ? 'パーソナルレッスン' : 'アカデミー' ); ?><h1><?php echo $is_personal ? 'パーソナルレッスン' : 'アカデミー'; ?></h1><span><?php echo $is_personal ? '一人ひとりの課題に合わせた個別指導' : 'スクールとパーソナルレッスン'; ?></span></div>
 	</section>
 	<?php if ( ! $is_personal ) : ?>
 		<nav class="academy-jump-nav" aria-label="アカデミーメニュー">

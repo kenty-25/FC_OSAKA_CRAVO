@@ -10,18 +10,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 function fc_cravo_enqueue_assets() {
+	$style_path    = get_theme_file_path( 'assets/css/main.css' );
+	$script_path   = get_theme_file_path( 'assets/js/main.js' );
+	$style_version = file_exists( $style_path ) ? filemtime( $style_path ) : FC_CRAVO_VERSION;
+	$script_version = file_exists( $script_path ) ? filemtime( $script_path ) : FC_CRAVO_VERSION;
+
+	wp_enqueue_style(
+		'fc-cravo-google-fonts',
+		'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Montserrat:wght@600;700;800;900&family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap',
+		array(),
+		null
+	);
+
 	wp_enqueue_style(
 		'fc-cravo-main',
 		get_theme_file_uri( 'assets/css/main.css' ),
-		array(),
-		FC_CRAVO_VERSION
+		array( 'fc-cravo-google-fonts' ),
+		$style_version
 	);
 
 	wp_enqueue_script(
 		'fc-cravo-main',
 		get_theme_file_uri( 'assets/js/main.js' ),
 		array(),
-		FC_CRAVO_VERSION,
+		$script_version,
 		true
 	);
 }

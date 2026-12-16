@@ -10,14 +10,17 @@ get_header();
 	<section class="dedicated-hero player-recruitment-hero">
 		<div class="container">
 			<p>PLAYER RECRUITMENT</p>
+			<?php fc_cravo_page_breadcrumb( '入団希望者へ' ); ?>
 			<h1>入団希望者へ</h1>
 			<span>大阪から、なでしこリーグを目指す仲間を募集しています。</span>
+		</div>
+	</section>
+	<div class="container">
 			<div class="player-hero-actions">
 				<a class="button button-primary" href="#player-entry">体験参加・応募はこちら</a>
 				<a class="button button-outline" href="#player-style">参加スタイルを見る</a>
 			</div>
-		</div>
-	</section>
+	</div>
 	<section class="section player-welcome">
 		<div class="container">
 			<div class="player-welcome-grid">
