@@ -5,55 +5,181 @@
  * @package FC_Osaka_CRAVO
  */
 get_header();
+$sections = fc_cravo_sponsorship_sections();
+$content = array();
+foreach ( $sections as $key => $section ) {
+	$content[ $key ] = fc_cravo_sponsorship_entries( $key, $section );
+}
 ?>
-<main id="main" class="site-main" tabindex="-1">
+<main id="main" class="site-main sponsorship-page" tabindex="-1">
 	<section class="partner-hero recruitment-hero">
-		<div class="container"><p>RECRUITMENT</p><?php fc_cravo_page_breadcrumb( 'スポンサー募集' ); ?><h1>スポンサー募集</h1><span>FC大阪CRAVOの活動を一緒に支えてくださる企業様へ</span></div>
-	</section>
-	<section class="section sponsorship-concept">
 		<div class="container">
-			<header class="section-heading"><p>CONCEPT</p><h2>パートナーシップへの想い</h2></header>
-			<div class="sponsorship-concept-layout">
-				<h3>地域とともに、<br>挑戦を未来へ。</h3>
+			<p>RECRUITMENT</p>
+			<?php fc_cravo_page_breadcrumb( 'スポンサー募集' ); ?>
+			<div class="sponsorship-hero-main">
 				<div>
-					<p>FC大阪CRAVOは、サッカーを通じて地域に愛されるクラブを目指しています。</p>
-					<p>選手が挑戦を続ける環境と、子どもたちがサッカーに親しむ機会を、企業・団体の皆さまとともに育んでいきたいと考えています。</p>
-					<a class="sponsorship-text-link" href="#inquiry">パートナーシップを相談する <span aria-hidden="true">→</span></a>
+					<h1>スポンサー募集</h1>
+					<p class="sponsorship-intro-title">地域とともに、<em>挑戦</em>をつなぐ。</p>
+				</div>
+				<div class="sponsorship-intro-content">
+					<p>企業・団体の皆さまとともに、クラブと地域の未来を育んでいきます。</p>
+					<a class="sponsorship-intro-link" href="#plan">プランを見る <span aria-hidden="true">→</span></a>
 				</div>
 			</div>
+			<nav class="sponsorship-page-nav" aria-label="スポンサー募集ページ内のナビゲーション">
+				<a href="#concept">コンセプト <span aria-hidden="true">↓</span></a>
+				<a href="#benefits">パートナーシップの価値 <span aria-hidden="true">↓</span></a>
+				<a href="#plan">プラン <span aria-hidden="true">↓</span></a>
+				<a href="#faq">よくある質問 <span aria-hidden="true">↓</span></a>
+			</nav>
+		</div>
+	</section>
+	<section class="section sponsorship-concept" id="concept">
+		<div class="container">
+			<header class="section-heading"><p>CONCEPT</p><h2>コンセプト</h2></header>
+			<?php if ( $content['concept']['sample'] ) : ?><p class="sponsorship-sample-notice">表示サンプル：正式な内容は準備中です。</p><?php endif; ?>
+			<?php if ( empty( $content['concept']['items'] ) ) : ?><p>コンセプトを表示できません。クラブへお問い合わせください。</p><?php endif; ?>
+			<?php if ( ! empty( $content['concept']['items'] ) ) : ?>
+				<p class="sponsorship-concept-lead">クラブと地域の未来を、ともに。</p>
+			<?php endif; ?>
+			<?php foreach ( array_chunk( $content['concept']['items'], 2 ) as $pair ) : ?>
+				<div class="sponsorship-concept-layout<?php echo 1 === count( $pair ) ? ' is-single' : ''; ?>">
+					<article>
+						<h3><?php echo esc_html( $pair[0][0] ); ?></h3>
+						<p><?php echo esc_html( $pair[0][1] ); ?></p>
+					</article>
+					<div class="sponsorship-concept-emblem" aria-hidden="true">
+						<img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/cravo-emblem.png' ) ); ?>" alt="" width="90" height="110" loading="lazy">
+					</div>
+					<?php if ( isset( $pair[1] ) ) : ?>
+						<article>
+							<h3><?php echo esc_html( $pair[1][0] ); ?></h3>
+							<p><?php echo esc_html( $pair[1][1] ); ?></p>
+						</article>
+					<?php endif; ?>
+				</div>
+			<?php endforeach; ?>
+			<?php if ( ! empty( $content['concept']['items'] ) ) : ?>
+				<a class="sponsorship-text-link" href="#inquiry">パートナーシップを相談する <span aria-hidden="true">→</span></a>
+			<?php endif; ?>
 		</div>
 	</section>
 	<section class="section sponsorship-values">
 		<div class="container">
-			<header class="section-heading"><p>OUR VALUES</p><h2>ともに育てたい価値</h2></header>
+			<header class="section-heading"><p>TEAM VALUES</p><h2>チームバリュー</h2></header>
+			<?php if ( $content['values']['sample'] ) : ?><p class="sponsorship-sample-notice">表示サンプル：正式な内容は準備中です。</p><?php endif; ?>
+			<?php if ( empty( $content['values']['items'] ) ) : ?><p>チームバリューを表示できません。クラブへお問い合わせください。</p><?php endif; ?>
 			<div class="sponsorship-values-grid">
-				<article><span>01</span><h3>挑戦を支える</h3><p>選手が目標に向かって取り組める環境を、ともにつくります。</p></article>
-				<article><span>02</span><h3>地域とつながる</h3><p>クラブの活動を通じて、地域の皆さまとのつながりを大切にします。</p></article>
-				<article><span>03</span><h3>未来を育む</h3><p>女子サッカーに親しむ次世代へ、挑戦する楽しさを届けます。</p></article>
+				<?php foreach ( $content['values']['items'] as $index => $item ) : ?><article><span><?php echo esc_html( sprintf( '%02d', $index + 1 ) ); ?></span><h3><?php echo esc_html( $item[0] ); ?></h3><p><?php echo esc_html( $item[1] ); ?></p></article><?php endforeach; ?>
 			</div>
 		</div>
 	</section>
-	<section class="section sponsorship-ideas">
+	<section class="section sponsorship-ideas" id="benefits">
 		<div class="container">
-			<header class="section-heading"><p>PARTNERSHIP</p><h2>一緒にできること</h2></header>
-			<p class="sponsorship-ideas-lead">企業・団体の皆さまの想いや目的を伺い、クラブとともに取り組める形を考えます。</p>
-			<div class="sponsorship-ideas-grid">
-				<article><span>01 / COMMUNICATION</span><h3>クラブとともに発信する</h3><p>クラブの活動を通じた情報発信や、企業・団体の皆さまの想いを伝える方法をご相談いただけます。</p></article>
-				<article><span>02 / COMMUNITY</span><h3>地域とのつながりを育む</h3><p>女子サッカーの普及や地域との交流に向けた取り組みについて、一緒に考えます。</p></article>
+			<header class="section-heading"><p>BENEFITS</p><h2>パートナーシップの価値</h2></header>
+			<?php if ( $content['benefits']['sample'] ) : ?><p class="sponsorship-sample-notice">表示サンプル：正式な内容は準備中です。</p><?php endif; ?>
+			<?php if ( empty( $content['benefits']['items'] ) ) : ?><p>パートナーシップの価値を表示できません。クラブへお問い合わせください。</p><?php endif; ?>
+			<div class="sponsorship-benefits-list">
+				<?php foreach ( $content['benefits']['items'] as $index => $item ) : ?>
+					<article>
+						<span aria-hidden="true"><?php echo esc_html( sprintf( '%02d', $index + 1 ) ); ?></span>
+						<h3><?php echo esc_html( $item[0] ); ?></h3>
+						<p><?php echo esc_html( $item[1] ); ?></p>
+					</article>
+				<?php endforeach; ?>
 			</div>
-			<p class="sponsorship-note">※具体的な取り組みやご支援内容は、ご相談のうえで決定します。</p>
+		</div>
+	</section>
+	<section class="section sponsorship-activation">
+		<div class="container">
+			<header class="section-heading"><p>ACTIVATION</p><h2>企業課題に応じた活用</h2></header>
+			<?php if ( $content['activation']['sample'] ) : ?><p class="sponsorship-sample-notice">表示サンプル：正式な内容は準備中です。</p><?php endif; ?>
+			<?php if ( empty( $content['activation']['items'] ) ) : ?><p>活用方法を表示できません。クラブへお問い合わせください。</p><?php endif; ?>
+			<div class="sponsorship-list">
+				<?php foreach ( $content['activation']['items'] as $index => $item ) : ?><article><span><?php echo esc_html( sprintf( '%02d', $index + 1 ) ); ?></span><div><h3><?php echo esc_html( $item[0] ); ?></h3><p><?php echo esc_html( $item[1] ); ?></p></div></article><?php endforeach; ?>
+			</div>
 		</div>
 	</section>
 	<section class="section sponsorship-plan" id="plan">
 		<div class="container sponsorship-plan-inner">
-			<header class="section-heading"><p>PLAN</p><h2>協賛プラン</h2></header>
-			<div><p>協賛プランの詳細は、現在準備中です。</p><a class="sponsorship-text-link" href="#inquiry">プランについて問い合わせる <span aria-hidden="true">→</span></a></div>
+			<header class="section-heading"><p>PLAN</p><h2>パートナーシッププラン</h2></header>
+			<?php if ( $content['plans']['sample'] ) : ?><p class="sponsorship-sample-notice">表示サンプル：プランの内容・費用は未定です。</p><?php endif; ?>
+			<?php if ( empty( $content['plans']['items'] ) ) : ?><p>プランを表示できません。クラブへお問い合わせください。</p><?php endif; ?>
+			<div class="sponsorship-plan-grid">
+				<?php foreach ( $content['plans']['items'] as $index => $item ) : ?>
+					<?php $plan_details = $item['details']; ?>
+					<article>
+						<span class="sponsorship-plan-number" aria-hidden="true">PLAN <?php echo esc_html( sprintf( '%02d', $index + 1 ) ); ?></span>
+						<h3><?php echo esc_html( $item[0] ); ?></h3>
+						<p class="sponsorship-plan-summary"><?php echo esc_html( $item[1] ); ?></p>
+						<?php if ( ! empty( $plan_details ) ) : ?>
+							<ul class="sponsorship-plan-highlights">
+								<?php foreach ( array_slice( $plan_details, 0, 4 ) as $detail ) : ?><li><?php echo esc_html( $detail[0] ); ?></li><?php endforeach; ?>
+							</ul>
+						<?php endif; ?>
+						<details class="sponsorship-plan-details" data-sponsorship-plan>
+							<summary>詳しく見る<span class="screen-reader-text">：<?php echo esc_html( $item[0] ); ?></span></summary>
+							<div class="sponsorship-plan-detail-content">
+								<header class="sponsorship-plan-detail-header"><h4 id="sponsorship-plan-title-<?php echo esc_attr( $index ); ?>"><?php echo esc_html( $item[0] ); ?>の詳細</h4></header>
+								<div class="sponsorship-plan-detail-body">
+									<?php if ( $content['plans']['sample'] ) : ?><p class="sponsorship-plan-detail-notice">表示サンプル：プランの内容・費用は未定です。</p><?php endif; ?>
+									<p><?php echo esc_html( $item[1] ); ?></p>
+									<?php if ( ! empty( $plan_details ) ) : ?>
+										<dl>
+											<?php foreach ( $plan_details as $detail ) : ?><div><dt><?php echo esc_html( $detail[0] ); ?></dt><dd><?php echo esc_html( $detail[1] ); ?></dd></div><?php endforeach; ?>
+										</dl>
+									<?php else : ?>
+										<p>詳細についてはお問い合わせください。</p>
+									<?php endif; ?>
+								</div>
+							</div>
+						</details>
+					</article>
+				<?php endforeach; ?>
+			</div>
+			<a class="sponsorship-text-link" href="#inquiry">プランについて問い合わせる <span aria-hidden="true">→</span></a>
+		</div>
+	</section>
+	<section class="section sponsorship-scenes">
+		<div class="container">
+			<header class="section-heading"><p>SCENE</p><h2>パートナー活用シーン</h2></header>
+			<?php if ( $content['scenes']['sample'] ) : ?><p class="sponsorship-sample-notice">表示サンプル：正式な内容は準備中です。</p><?php endif; ?>
+			<?php if ( empty( $content['scenes']['items'] ) ) : ?><p>活用シーンを表示できません。クラブへお問い合わせください。</p><?php endif; ?>
+			<div class="sponsorship-scenes-grid">
+				<?php foreach ( $content['scenes']['items'] as $index => $item ) : ?>
+					<?php
+					$image_url = isset( $item['image_url'] ) ? $item['image_url'] : '';
+					$image_id = $image_url ? attachment_url_to_postid( $image_url ) : 0;
+					$image = $image_id && wp_attachment_is_image( $image_id ) ? wp_get_attachment_image( $image_id, 'medium_large', false, array( 'loading' => 'lazy' ) ) : '';
+					?>
+					<article>
+						<div class="sponsorship-scene-image">
+							<?php if ( $image ) : ?>
+								<?php echo $image; ?>
+							<?php else : ?>
+								<span><?php echo $image_url ? '画像を表示できません' : '画像準備中'; ?></span>
+							<?php endif; ?>
+						</div>
+						<div class="sponsorship-scene-copy"><span aria-hidden="true"><?php echo esc_html( sprintf( '%02d', $index + 1 ) ); ?></span><h3><?php echo esc_html( $item[0] ); ?></h3><p><?php echo esc_html( $item[1] ); ?></p></div>
+					</article>
+				<?php endforeach; ?>
+			</div>
 		</div>
 	</section>
 	<section class="section recruitment-flow-section">
 		<div class="container">
-			<header class="section-heading"><p>FLOW</p><h2>ご相談の流れ</h2></header>
-			<div class="recruitment-flow"><article><span>01</span><strong>お問い合わせ</strong><p>フォームからご希望やご質問をお聞かせください。</p></article><article><span>02</span><strong>ヒアリング</strong><p>目的やご予算、ご希望を伺います。</p></article><article><span>03</span><strong>ご提案</strong><p>ご相談内容に合わせて支援の形をご案内します。</p></article><article><span>04</span><strong>パートナー開始</strong><p>合意した内容でクラブと一緒に活動をスタートします。</p></article></div>
+			<header class="section-heading"><p>FLOW</p><h2>お問い合わせ後の流れ</h2></header>
+			<?php if ( $content['flow']['sample'] ) : ?><p class="sponsorship-sample-notice">表示サンプル：正式な内容は準備中です。</p><?php endif; ?>
+			<?php if ( empty( $content['flow']['items'] ) ) : ?><p>お問い合わせの流れを表示できません。クラブへお問い合わせください。</p><?php endif; ?>
+			<div class="recruitment-flow"><?php foreach ( $content['flow']['items'] as $index => $item ) : ?><article><span><?php echo esc_html( sprintf( '%02d', $index + 1 ) ); ?></span><strong><?php echo esc_html( $item[0] ); ?></strong><p><?php echo esc_html( $item[1] ); ?></p></article><?php endforeach; ?></div>
+		</div>
+	</section>
+	<section class="section sponsorship-faq" id="faq">
+		<div class="container">
+			<header class="section-heading"><p>FAQ</p><h2>よくある質問</h2></header>
+			<?php if ( $content['faq']['sample'] ) : ?><p class="sponsorship-sample-notice">表示サンプル：正式な内容は準備中です。</p><?php endif; ?>
+			<?php if ( empty( $content['faq']['items'] ) ) : ?><p>よくある質問を表示できません。クラブへお問い合わせください。</p><?php endif; ?>
+			<div class="player-faq-list"><?php foreach ( $content['faq']['items'] as $item ) : ?><details><summary><?php echo esc_html( $item[0] ); ?></summary><p><?php echo esc_html( $item[1] ); ?></p></details><?php endforeach; ?></div>
 		</div>
 	</section>
 	<section class="partner-contact section" id="inquiry">

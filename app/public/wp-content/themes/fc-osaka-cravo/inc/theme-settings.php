@@ -94,7 +94,8 @@ function fc_cravo_sponsorship_sections() {
 		'concept' => array(
 			'label' => 'コンセプト',
 			'samples' => array(
-				array( '地域とともに、挑戦を未来へ。', '選手の挑戦と、子どもたちがサッカーに親しむ機会を、地域の皆さまとともに育みます。' ),
+				array( 'クラブの挑戦を、ともに', '選手が挑戦を続けられる環境を、企業・団体の皆さまとともに育みます。' ),
+				array( '地域の未来を、ともに', 'サッカーを通じて地域とのつながりを深め、子どもたちの未来を応援します。' ),
 			),
 		),
 		'values' => array(
@@ -123,8 +124,8 @@ function fc_cravo_sponsorship_sections() {
 		'plans' => array(
 			'label' => 'パートナーシッププラン',
 			'samples' => array(
-				array( 'プラン例 A', '支援内容・費用は検討中です。' ),
-				array( 'プラン例 B', '支援内容・費用は検討中です。' ),
+				array( 'プラン例 A', '支援内容・費用は検討中です。', 'details' => array( array( '支援内容', '現在準備中です。' ), array( '費用', '現在準備中です。' ) ) ),
+				array( 'プラン例 B', '支援内容・費用は検討中です。', 'details' => array( array( '支援内容', '現在準備中です。' ), array( '費用', '現在準備中です。' ) ) ),
 			),
 		),
 		'scenes' => array(
@@ -132,6 +133,7 @@ function fc_cravo_sponsorship_sections() {
 			'samples' => array(
 				array( 'クラブの活動を応援', '選手の挑戦を支える取り組みを検討します。' ),
 				array( '地域活動との連携', '地域の皆さまとの交流に向けた活動を検討します。' ),
+				array( 'スポーツを通じたつながり', 'クラブとパートナーの連携の可能性を一緒に考えます。' ),
 			),
 		),
 		'flow' => array(
@@ -153,37 +155,98 @@ function fc_cravo_sponsorship_sections() {
 	);
 }
 
+function fc_cravo_sponsorship_sample_value( $key, $section ) {
+	$lines = array();
+	foreach ( $section['samples'] as $item ) {
+		$lines[] = $item[0] . '｜' . $item[1];
+		if ( 'plans' === $key && ! empty( $item['details'] ) ) {
+			foreach ( $item['details'] as $detail ) {
+				$lines[] = '- ' . $detail[0] . '｜' . $detail[1];
+			}
+		}
+	}
+	return implode( "\n", $lines );
+}
+
+function fc_cravo_parse_sponsorship_entries( $value, $key = '' ) {
+	$items = array();
+	$is_plan = 'plans' === $key;
+	$is_scene = 'scenes' === $key;
+	foreach ( preg_split( '/\R/u', $value ) as $line ) {
+		$line = trim( $line );
+		if ( '' === $line ) {
+			continue;
+		}
+		$is_detail = ( $is_plan || $is_scene ) && 0 === strpos( $line, '- ' );
+		if ( $is_detail ) {
+			$line = substr( $line, 2 );
+		}
+		$parts = array_map( 'trim', explode( '｜', $line, 2 ) );
+		if ( 2 !== count( $parts ) || '' === $parts[0] || '' === $parts[1] || ( $is_detail && empty( $items ) ) ) {
+			return false;
+		}
+		if ( $is_detail ) {
+			$index = count( $items ) - 1;
+			if ( $is_scene ) {
+				if ( '画像' !== $parts[0] || '' !== $items[ $index ]['image_url'] ) {
+					return false;
+				}
+				$items[ $index ]['image_url'] = $parts[1];
+			} else {
+				$items[ $index ]['details'][] = $parts;
+			}
+		} else {
+			if ( $is_plan ) {
+				$parts['details'] = array();
+			} elseif ( $is_scene ) {
+				$parts['image_url'] = '';
+			}
+			$items[] = $parts;
+		}
+	}
+	return $items;
+}
+
 function fc_cravo_sponsorship_entries( $key, $section ) {
 	$value = trim( (string) get_option( 'fc_cravo_sponsorship_' . $key, '' ) );
 	if ( '' === $value ) {
 		return array( 'items' => $section['samples'], 'sample' => true );
 	}
 
-	$items = array();
-	foreach ( preg_split( '/\R/u', $value ) as $line ) {
-		if ( '' === trim( $line ) ) {
-			continue;
-		}
-		$parts = array_map( 'trim', explode( '｜', $line, 2 ) );
-		if ( 2 !== count( $parts ) || '' === $parts[0] || '' === $parts[1] ) {
-			error_log( 'Invalid sponsorship section data: ' . $key );
-			return array( 'items' => array(), 'sample' => false );
-		}
-		$items[] = $parts;
+	$items = fc_cravo_parse_sponsorship_entries( $value, $key );
+	if ( false === $items ) {
+		error_log( 'Invalid sponsorship section data: ' . $key );
+		return array( 'items' => array(), 'sample' => false );
 	}
 	return array( 'items' => $items, 'sample' => false );
 }
 
-function fc_cravo_sanitize_sponsorship_section( $value, $option ) {
+function fc_cravo_sanitize_sponsorship_section( $value, $option, $label, $key, $section ) {
+	if ( ! is_string( $value ) ) {
+		add_settings_error( $option, 'invalid_sponsorship_entry', sprintf( '「%s」は保存されませんでした。入力内容を確認してください。', $label ), 'error' );
+		return get_option( $option, '' );
+	}
 	$value = sanitize_textarea_field( $value );
-	foreach ( preg_split( '/\R/u', $value ) as $line ) {
-		if ( '' === trim( $line ) ) {
-			continue;
-		}
-		$parts = array_map( 'trim', explode( '｜', $line, 2 ) );
-		if ( 2 !== count( $parts ) || '' === $parts[0] || '' === $parts[1] ) {
-			add_settings_error( $option, 'invalid_sponsorship_entry', 'スポンサー募集ページの入力形式を確認してください。各行は「見出し｜説明」の形式で入力します。', 'error' );
-			return get_option( $option, '' );
+	if ( '' === trim( (string) get_option( $option, '' ) ) && str_replace( "\r\n", "\n", trim( $value ) ) === fc_cravo_sponsorship_sample_value( $key, $section ) ) {
+		return '';
+	}
+	$is_plan = 'fc_cravo_sponsorship_plans' === $option;
+	$is_scene = 'fc_cravo_sponsorship_scenes' === $option;
+	$items = fc_cravo_parse_sponsorship_entries( $value, $is_plan ? 'plans' : ( $is_scene ? 'scenes' : '' ) );
+	if ( false === $items ) {
+		$message = $is_plan ? 'プランは「プラン名｜概要」、詳細はその次の行に「- 項目名｜内容」の形式で入力してください。' : ( $is_scene ? '活用シーンは「見出し｜説明」、画像はその次の行に「- 画像｜メディアのファイルURL」の形式で入力してください。' : '各行を「見出し｜説明」の形式で入力してください。' );
+		add_settings_error( $option, 'invalid_sponsorship_entry', sprintf( '「%1$s」は保存されませんでした。%2$s', $label, $message ), 'error' );
+		return get_option( $option, '' );
+	}
+	if ( $is_scene ) {
+		foreach ( $items as $item ) {
+			if ( '' !== $item['image_url'] ) {
+				$attachment_id = attachment_url_to_postid( $item['image_url'] );
+				if ( ! $attachment_id || ! wp_attachment_is_image( $attachment_id ) ) {
+					add_settings_error( $option, 'invalid_sponsorship_image', '「パートナー活用シーン」は保存されませんでした。画像にはメディアライブラリに登録した画像のファイルURLを指定してください。', 'error' );
+					return get_option( $option, '' );
+				}
+			}
 		}
 	}
 	return $value;
@@ -233,8 +296,8 @@ function fc_cravo_register_settings() {
 	foreach ( fc_cravo_sponsorship_sections() as $key => $section ) {
 		$option = 'fc_cravo_sponsorship_' . $key;
 		register_setting( 'fc_cravo_settings', $option, array(
-			'sanitize_callback' => function ( $value ) use ( $option ) {
-				return fc_cravo_sanitize_sponsorship_section( $value, $option );
+			'sanitize_callback' => function ( $value ) use ( $option, $key, $section ) {
+				return fc_cravo_sanitize_sponsorship_section( $value, $option, $section['label'], $key, $section );
 			},
 		) );
 	}
@@ -248,7 +311,7 @@ function fc_cravo_render_theme_settings() {
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'FC大阪CRAVOテーマ設定', 'fc-osaka-cravo' ); ?></h1>
-		<p><?php esc_html_e( 'ロゴ・カラー・コピー・外部リンクは正式情報確定後に変更できます。未設定の項目はサイトに仮表示されません。', 'fc-osaka-cravo' ); ?></p>
+		<p><?php esc_html_e( 'ロゴ・カラー・コピー・外部リンクは正式情報確定後に変更できます。スポンサー募集ページには、未設定時にサンプルが表示されます。', 'fc-osaka-cravo' ); ?></p>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'fc_cravo_settings' ); ?>
 			<table class="form-table" role="presentation">
@@ -285,10 +348,23 @@ function fc_cravo_render_theme_settings() {
 				<?php foreach ( array( 1 => '競技環境の充実', 2 => '地域とのつながり', 3 => '女子サッカーの発展', 4 => '企業との共創' ) as $theme_index => $default_theme ) : ?>
 					<tr><th><label for="fc_cravo_partner_theme_<?php echo esc_attr( $theme_index ); ?>_title">共創テーマ <?php echo esc_html( $theme_index ); ?> 見出し</label></th><td><input type="text" id="fc_cravo_partner_theme_<?php echo esc_attr( $theme_index ); ?>_title" name="fc_cravo_partner_theme_<?php echo esc_attr( $theme_index ); ?>_title" value="<?php echo esc_attr( get_option( 'fc_cravo_partner_theme_' . $theme_index . '_title', $default_theme ) ); ?>" class="regular-text"><br><input type="text" name="fc_cravo_partner_theme_<?php echo esc_attr( $theme_index ); ?>_text" value="<?php echo esc_attr( get_option( 'fc_cravo_partner_theme_' . $theme_index . '_text', '' ) ); ?>" placeholder="説明文" class="regular-text"></td></tr>
 				<?php endforeach; ?>
-				<tr><th colspan="2"><h2>スポンサー募集ページ</h2><p class="description">各行に「見出し｜説明」を入力してください。質問は「質問｜回答」です。空欄の項目はサンプルを表示します。正式内容を登録すると、その項目のサンプルに代わって表示されます。</p></th></tr>
+				<tr><th colspan="2"><h2>スポンサー募集ページ</h2><p class="description">未登録の項目には編集用のサンプルを表示しています。サンプルを変更して保存すると正式内容として公開されます。変更せずに保存した場合や内容をすべて削除した場合は、サンプル表示のままです。質問は「質問｜回答」で入力してください。</p></th></tr>
 				<?php foreach ( fc_cravo_sponsorship_sections() as $key => $section ) : ?>
-					<?php $option = 'fc_cravo_sponsorship_' . $key; ?>
-					<tr><th><label for="<?php echo esc_attr( $option ); ?>"><?php echo esc_html( $section['label'] ); ?></label></th><td><textarea id="<?php echo esc_attr( $option ); ?>" name="<?php echo esc_attr( $option ); ?>" rows="4" class="large-text"><?php echo esc_textarea( get_option( $option, '' ) ); ?></textarea><p class="description">1行につき1項目。例：<?php echo esc_html( implode( '｜', $section['samples'][0] ) ); ?></p></td></tr>
+					<?php
+					$option = 'fc_cravo_sponsorship_' . $key;
+					$stored_value = trim( (string) get_option( $option, '' ) );
+					$field_value = '' === $stored_value ? fc_cravo_sponsorship_sample_value( $key, $section ) : $stored_value;
+					?>
+					<tr><th><label for="<?php echo esc_attr( $option ); ?>"><?php echo esc_html( $section['label'] ); ?></label></th><td><textarea id="<?php echo esc_attr( $option ); ?>" name="<?php echo esc_attr( $option ); ?>" rows="<?php echo in_array( $key, array( 'plans', 'scenes' ), true ) ? '7' : '4'; ?>" class="large-text"><?php echo esc_textarea( $field_value ); ?></textarea>
+						<?php if ( '' === $stored_value ) : ?><p class="description">サンプルを表示しています。正式内容に変更して保存してください。</p><?php endif; ?>
+						<?php if ( 'plans' === $key ) : ?>
+							<p class="description">プランごとに「プラン名｜概要」を入力し、その下に詳細を「- 項目名｜内容」の形式で追加できます。詳細項目は一覧とポップアップに表示されます。<br>例：<br><code>プラン名｜プランの概要<br>- 掲載｜掲載内容の説明<br>- 費用｜費用の説明</code></p>
+						<?php elseif ( 'scenes' === $key ) : ?>
+							<p class="description">各シーンの「見出し｜説明」の次の行に「- 画像｜ファイルURL」を追加できます。画像はメディアライブラリに登録し、ファイルURLをコピーしてください。画像の代替テキストもメディアで設定してください。画像を指定しない場合は「画像準備中」と表示します。</p>
+						<?php else : ?>
+							<p class="description">1行につき1項目。例：<?php echo esc_html( implode( '｜', $section['samples'][0] ) ); ?></p>
+						<?php endif; ?>
+					</td></tr>
 				<?php endforeach; ?>
 			</table>
 			<?php submit_button(); ?>

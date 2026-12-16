@@ -79,7 +79,7 @@ function fc_cravo_default_primary_menu() {
 			),
 		),
 	);
-	echo '<ul class="nav-list">';
+	echo '<ul class="fc-nav__list">';
 	foreach ( $items as $slug => $data ) {
 		printf(
 			'<li><a href="%1$s" aria-expanded="false">%2$s</a><ul class="sub-menu">',
