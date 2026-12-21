@@ -1,0 +1,55 @@
+/* Sub-page component styles. */
+@layer design {
+/* 10. Shared sub-page components ------------------------------------------ */
+.section { padding-block: var(--section-y); }
+
+.news-filter,
+.season-tabs { gap: 8px; margin-bottom: clamp(32px, 4vw, 56px); padding-bottom: 14px; }
+.news-filter a,
+.season-tabs a,
+.season-empty {
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
+	padding: 0 24px;
+	border: 2px solid var(--ink);
+	border-radius: 0;
+	background: var(--white);
+	color: var(--ink);
+	font-size: 14px;
+	font-weight: 800;
+	transition: background-color .25s, color .25s, border-color .25s;
+}
+.news-filter a:hover, .news-filter a:focus-visible, .news-filter a.is-active,
+.season-tabs a:hover, .season-tabs a:focus-visible, .season-tabs a.is-active {
+	border-color: var(--accent-strong);
+	background: var(--accent-strong);
+	color: var(--white);
+}
+.position-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 auto clamp(40px, 5vw, 72px); }
+.position-filters a {
+	min-width: 88px;
+	padding: 6px 22px;
+	border: 2px solid var(--ink);
+	border-radius: 0;
+	background: var(--white);
+	color: var(--ink);
+	font-size: 22px;
+	font-style: italic;
+	text-align: center;
+	transition: background-color .25s, color .25s, border-color .25s;
+}
+.position-filters a:hover, .position-filters a:focus-visible, .position-filters a.is-active { border-color: var(--accent-strong); background: var(--accent-strong); color: var(--white); }
+
+.news-card,
+.card { border: 0; background: var(--white); box-shadow: var(--shadow-sm); transition: transform .4s var(--ease), box-shadow .4s var(--ease); }
+.news-card:hover,
+.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.news-card-media { background: linear-gradient(135deg, var(--secondary), var(--accent)); color: var(--white); font-style: italic; }
+.news-featured-media { background: linear-gradient(135deg, var(--secondary), var(--accent)); }
+.news-label, .news-category-link { color: var(--accent-ink); }
+
+.season-match-card { border: 0; border-left: 5px solid var(--accent); background: var(--white); box-shadow: var(--shadow-sm); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.season-match-card:hover { transform: translateX(4px); box-shadow: var(--shadow-md); }
+.empty-state-inline { padding: clamp(28px, 4vw, 48px); color: var(--ink-soft); background: var(--surface-alt); border: 0; border-left: 4px solid var(--secondary); }
+}

@@ -46,6 +46,7 @@ app/public/wp-content/themes/fc-osaka-cravo/
 ├── index.php
 ├── page.php
 ├── single.php
+├── single-match.php
 ├── archive.php
 ├── 404.php
 ├── inc/
@@ -54,6 +55,7 @@ app/public/wp-content/themes/fc-osaka-cravo/
 │   ├── custom-post-types.php
 │   ├── taxonomies.php
 │   ├── custom-fields.php
+│   ├── ranking-admin.php
 │   ├── theme-settings.php
 │   ├── security.php
 │   └── page-router.php
@@ -68,11 +70,29 @@ app/public/wp-content/themes/fc-osaka-cravo/
 │   ├── page-gallery.php
 │   ├── page-school.php
 │   └── page-contact.php
+├── template-parts/
+│   ├── pages/ (各ページ専用コンポーネント)
+│   ├── components/
+│   │   ├── page-hero.php
+│   │   └── section-heading.php
+│   ├── home/
+│   │   ├── hero.php
+│   │   ├── match-center.php
+│   │   ├── news.php
+│   │   ├── explore.php
+│   │   ├── vision.php
+│   │   ├── academy.php
+│   │   └── instagram.php
+│   └── partners.php
 └── assets/
-    ├── css/main.css
+    ├── css/
+    │   ├── main.css
+    │   └── components/ (共通・ページ・UIパーツごとのCSS)
     ├── js/main.js
     └── images/
 ```
+
+公開ページは `template-parts/pages/` のページ専用コンポーネントから構成し、トップページのセクションは `template-parts/home/` に分割しています。共通のページヒーローとセクション見出しは `template-parts/components/` で再利用します。CSSは `assets/css/components/` に機能別に置き、`inc/enqueue.php` で依存順に読み込みます。
 
 ## サイトマップとページ階層
 
@@ -222,6 +242,8 @@ app/public/wp-content/themes/fc-osaka-cravo/
 ## 管理画面
 
 WordPress管理画面のサイドメニュー「FC大阪CRAVO」から、主要コンテンツの件数、新規登録、一覧を確認できます。
+ニュース・選手・試合などの専用項目は、ブロックエディターのメタボックスではなく、投稿タイプごとの専用入力フォームで登録します。公開状態などのWordPress標準操作は引き続き利用できます。
+順位表は「順位表 > 一括入力」からチーム別の順位・勝点・試合数・得失点差を同じ表で登録・更新できます。空行への新規追加、既存行の公開状態維持、行単位のゴミ箱移動にも対応しています。
 
 また、テーマ設定画面では以下を管理できます。
 
@@ -256,7 +278,9 @@ WordPress管理画面のサイドメニュー「FC大阪CRAVO」から、主要�
 - 試合レポート本文
 - アイキャッチ画像
 
-シーズンは `2026-2027` のように入力します。試合一覧はシーズンごとに切り替わります。
+シーズンは試合投稿とは別に「試合 > シーズン管理」で登録し、試合フォームでは登録済みのシーズンを選択します。既存の試合に入力されているシーズンは、管理画面を開いた際にシーズンとして移行され、試合情報と一覧表示は維持されます。
+新しい試合の登録では、直近の試合からシーズン・大会名・会場を入力できます（入力済みの欄は上書きしません）。試合日と対戦相手を入力すると試合名が自動作成され、必要に応じて編集できます。
+試合詳細ページでは、日程・対戦カード・スコア・シーズン・大会・会場・レポートを専用レイアウトで表示します。
 
 ## 選手・スタッフの管理項目
 

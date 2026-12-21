@@ -60,6 +60,7 @@ require_once get_theme_file_path( 'inc/enqueue.php' );
 require_once get_theme_file_path( 'inc/custom-post-types.php' );
 require_once get_theme_file_path( 'inc/taxonomies.php' );
 require_once get_theme_file_path( 'inc/custom-fields.php' );
+require_once get_theme_file_path( 'inc/ranking-admin.php' );
 require_once get_theme_file_path( 'inc/theme-settings.php' );
 require_once get_theme_file_path( 'inc/instagram.php' );
 require_once get_theme_file_path( 'inc/security.php' );

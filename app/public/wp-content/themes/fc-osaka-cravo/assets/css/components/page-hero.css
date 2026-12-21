@@ -1,0 +1,174 @@
+/* FC Osaka CRAVO component styles. */
+@layer design {
+/* 9. Page heroes (sub pages) ---------------------------------------------- */
+.news-hero,
+.team-hero,
+.dedicated-hero,
+.partner-hero,
+.club-hero {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	align-items: flex-end;
+	min-height: clamp(260px, 26vw, 360px);
+	padding: clamp(48px, 6vw, 80px) 0 clamp(36px, 4vw, 56px);
+	overflow: hidden;
+	color: var(--ink);
+	text-align: left;
+	background: linear-gradient(112deg, var(--accent-soft) 0 46%, var(--secondary-soft) 46% 100%);
+	box-shadow: none;
+}
+.news-hero::before,
+.team-hero::before,
+.dedicated-hero::before,
+.partner-hero::before,
+.club-hero::before {
+	content: "";
+	position: absolute;
+	inset: auto 0 0 0;
+	z-index: 2;
+	display: block;
+	height: 6px;
+	background: linear-gradient(90deg, var(--accent) 0 38%, var(--secondary) 38% 100%);
+	clip-path: none;
+}
+/* The old concentric-circle ornament becomes a single brand slash. */
+.news-hero::after,
+.team-hero::after,
+.dedicated-hero::after,
+.partner-hero::after,
+.club-hero::after {
+	content: "";
+	position: absolute;
+	inset: 0 auto 0 auto;
+	right: 8%;
+	z-index: -1;
+	width: 120px;
+	height: auto;
+	aspect-ratio: auto;
+	border: 0;
+	border-radius: 0;
+	background: linear-gradient(115deg, var(--accent) 0 40%, transparent 40% 55%, var(--secondary) 55%);
+	box-shadow: none;
+	opacity: .16;
+	transform: skewX(-24deg);
+}
+.news-hero > .container,
+.team-hero > .container,
+.dedicated-hero > .container,
+.partner-hero > .container,
+.club-hero-inner { position: relative; z-index: 1; width: min(100% - (var(--gutter) * 2), var(--container)); }
+
+/* The English label turns into an outlined ghost word on the right. */
+.news-hero > .container > p:first-child,
+.team-hero > .container > p:first-child,
+.dedicated-hero > .container > p:first-child,
+.partner-hero > .container > p:first-child,
+.club-hero-inner > div > p:first-child {
+	position: absolute;
+	z-index: -1;
+	top: 50%;
+	right: 0;
+	left: auto;
+	max-width: 100%;
+	margin: 0;
+	color: transparent;
+	font-family: var(--font-display);
+	font-size: clamp(64px, 11vw, 168px);
+	font-style: italic;
+	font-weight: 900;
+	line-height: .85;
+	letter-spacing: 0;
+	white-space: nowrap;
+	text-transform: uppercase;
+	-webkit-text-stroke: 2px rgba(227, 0, 152, .28);
+	transform: translateY(-50%);
+	pointer-events: none;
+	user-select: none;
+}
+.club-hero-inner > div { position: static; }
+.news-hero h1,
+.team-hero h1,
+.dedicated-hero h1,
+.partner-hero h1,
+.club-hero-inner h1 {
+	margin: 18px 0 0;
+	color: var(--ink);
+	font-family: var(--font-body);
+	font-size: clamp(34px, 4.8vw, 64px);
+	font-weight: 900;
+	line-height: 1.15;
+	letter-spacing: .01em;
+	text-align: left;
+}
+.team-hero h1 { font-weight: 900; }
+.news-hero > .container > span,
+.team-hero > .container > span,
+.dedicated-hero > .container > span,
+.partner-hero-lead { margin-top: 14px; color: var(--ink-soft); font-size: clamp(14px, 1.4vw, 16px); }
+.team-hero .container { text-align: left; }
+.team-hero { display: flex; place-items: initial; }
+
+.page-hero-breadcrumb {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--ink-soft);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .1em;
+}
+.page-hero-breadcrumb a { text-decoration: none; }
+.page-hero-breadcrumb a:hover { color: var(--accent-ink); text-decoration: underline; }
+.page-hero-breadcrumb [aria-current="page"] { color: var(--ink); }
+.page-hero-breadcrumb [aria-hidden] { color: var(--accent); }
+
+.club-hero-image { opacity: .5; filter: saturate(.8); background-position: center 38%; }
+.club-hero-overlay { display: block; background: linear-gradient(100deg, rgba(255, 241, 248, .96) 0%, rgba(255, 241, 248, .8) 44%, rgba(234, 248, 253, .45) 100%); }
+.club-hero-inner img { display: none; }
+.club-hero-inner { grid-template-columns: 1fr; }
+.partner-hero { background: linear-gradient(100deg, rgba(255, 241, 248, .97) 0%, rgba(255, 241, 248, .88) 52%, rgba(234, 248, 253, .6) 100%), url("../../images/partner-vision.png") center 30% / cover no-repeat; }
+.recruitment-hero > .container > p:first-child { display: none; }
+.recruitment-hero { min-height: 0; padding-block: clamp(40px, 5vw, 64px); }
+
+.page-header { background: linear-gradient(112deg, var(--accent-soft) 0 46%, var(--secondary-soft) 46% 100%); }
+
+.eyebrow { text-align: left; color: var(--accent-ink); font-style: italic; }
+
+/* Text-safe brand colours: the vivid pink/sky stay for fills, while small text
+   uses darker ink variants that meet WCAG AA on white and tinted surfaces. */
+.club-slogan-purpose > span,
+.philosophy-detail > header > span,
+.philosophy-value-detail > header > span,
+.philosophy-culture-detail > header > span,
+.club-coach-credentials dt,
+.club-information-grid dt,
+.club-information-table dt,
+.club-info dt,
+.club-social-links a span,
+.club-social a span,
+.club-info a[href^="mailto:"],
+.club-information-table a[href^="mailto:"],
+.news-section-heading p,
+.news-read-more,
+.academy-text-link,
+.academy-section-heading p,
+.academy-section-heading a,
+.academy-program-card b,
+.academy-news-copy b,
+.academy-news-copy > span,
+.partner-news-copy > span,
+.partner-contact-inner p,
+.recruitment-contact-lead,
+.player-path-card > span,
+.player-steps article > span,
+.partner-list .section-heading a,
+.partner-news .section-heading a { color: var(--accent-ink); }
+
+.academy-program-card > span,
+.academy-target > strong,
+.academy-overview > div > span,
+.academy-price-grid strong,
+.partner-news-copy time { color: var(--secondary-ink); }
+
+}

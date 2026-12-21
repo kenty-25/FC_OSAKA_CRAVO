@@ -1,0 +1,29 @@
+/* Sub-page component styles. */
+@layer design {
+/* Forms */
+.fc-cravo-form { padding: clamp(24px, 3vw, 40px); border: 0; background: var(--white); box-shadow: var(--shadow-md); border-top: 4px solid var(--accent); }
+.fc-cravo-form label { font-size: 14px; }
+.fc-cravo-form input:not([type="checkbox"]),
+.fc-cravo-form select,
+.fc-cravo-form textarea { min-height: 52px; border: 1px solid #CFC6D6; border-radius: 0; background: var(--surface-alt); font: inherit; transition: border-color .2s, background-color .2s, box-shadow .2s; }
+.fc-cravo-form textarea { min-height: 160px; }
+.fc-cravo-form input:focus,
+.fc-cravo-form select:focus,
+.fc-cravo-form textarea:focus { border-color: var(--accent); background: var(--white); outline: 0; box-shadow: 0 0 0 4px rgba(227, 0, 152, .16); }
+.fc-cravo-form button,
+.fc-cravo-form input[type="submit"] {
+	min-height: 56px;
+	padding: 0 48px;
+	border: 0;
+	color: var(--white);
+	background: var(--accent-strong);
+	font: 800 16px var(--font-body);
+	letter-spacing: .1em;
+	cursor: pointer;
+	clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+	transition: background-color .25s;
+}
+.fc-cravo-form button:hover,
+.fc-cravo-form input[type="submit"]:hover { background: var(--ink); }
+.fc-cravo-form-success { border-color: var(--accent); background: var(--accent-soft); }
+}

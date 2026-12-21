@@ -1,6 +1,6 @@
 <?php
 /**
- * Lightweight custom fields using WordPress meta boxes.
+ * Dedicated admin forms for managed content types.
  *
  * @package FC_Osaka_CRAVO
  */
@@ -9,19 +9,36 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-function fc_cravo_add_meta_boxes() {
-	add_meta_box( 'fc-cravo-news-fields', __( 'ニュース専用入力', 'fc-osaka-cravo' ), 'fc_cravo_news_fields', 'news', 'normal', 'high' );
-	add_meta_box( 'fc-cravo-player-fields', __( '選手専用入力', 'fc-osaka-cravo' ), 'fc_cravo_player_fields', 'player', 'normal', 'high' );
-	add_meta_box( 'fc-cravo-staff-fields', __( 'スタッフ情報', 'fc-osaka-cravo' ), 'fc_cravo_staff_fields', 'staff', 'normal', 'high' );
-	add_meta_box( 'fc-cravo-match-fields', __( '試合情報', 'fc-osaka-cravo' ), 'fc_cravo_match_fields', 'match', 'normal', 'high' );
-	add_meta_box( 'fc-cravo-sponsor-fields', __( 'スポンサー情報', 'fc-osaka-cravo' ), 'fc_cravo_sponsor_fields', 'sponsor', 'normal', 'high' );
-	add_meta_box( 'fc-cravo-ranking-fields', __( '順位情報', 'fc-osaka-cravo' ), 'fc_cravo_ranking_fields', 'ranking', 'normal', 'high' );
-	add_meta_box( 'fc-cravo-event-fields', __( 'イベント情報', 'fc-osaka-cravo' ), 'fc_cravo_event_fields', 'event', 'normal', 'high' );
-	add_meta_box( 'fc-cravo-school-fields', __( 'スクール・レッスン情報', 'fc-osaka-cravo' ), 'fc_cravo_school_fields', 'school', 'normal', 'high' );
-	add_meta_box( 'fc-cravo-lesson-fields', __( 'レッスン・活動専用入力', 'fc-osaka-cravo' ), 'fc_cravo_lesson_fields', 'lesson', 'normal', 'high' );
-	add_meta_box( 'fc-cravo-gallery-fields', __( 'ギャラリー情報', 'fc-osaka-cravo' ), 'fc_cravo_gallery_fields', 'gallery', 'normal', 'high' );
+function fc_cravo_render_admin_fields( $post ) {
+	$field_renderers = array(
+		'news'    => 'fc_cravo_news_fields',
+		'player'  => 'fc_cravo_player_fields',
+		'staff'   => 'fc_cravo_staff_fields',
+		'match'   => 'fc_cravo_match_fields',
+		'sponsor' => 'fc_cravo_sponsor_fields',
+		'ranking' => 'fc_cravo_ranking_fields',
+		'event'   => 'fc_cravo_event_fields',
+		'school'  => 'fc_cravo_school_fields',
+		'lesson'  => 'fc_cravo_lesson_fields',
+		'gallery' => 'fc_cravo_gallery_fields',
+	);
+	if ( ! isset( $field_renderers[ $post->post_type ] ) ) {
+		return;
+	}
+
+	echo '<div class="fc-cravo-custom-fields fc-cravo-custom-fields--' . esc_attr( $post->post_type ) . '">';
+	call_user_func( $field_renderers[ $post->post_type ], $post );
+	echo '</div>';
 }
-add_action( 'add_meta_boxes', 'fc_cravo_add_meta_boxes' );
+add_action( 'edit_form_after_title', 'fc_cravo_render_admin_fields' );
+
+function fc_cravo_disable_managed_block_editor( $use_block_editor, $post_type ) {
+	if ( in_array( $post_type, fc_cravo_managed_post_types(), true ) ) {
+		return false;
+	}
+	return $use_block_editor;
+}
+add_filter( 'use_block_editor_for_post_type', 'fc_cravo_disable_managed_block_editor', 10, 2 );
 
 function fc_cravo_player_admin_assets() {
 	$screen = get_current_screen();
@@ -44,6 +61,17 @@ function fc_cravo_managed_post_types() {
 	return array( 'news', 'player', 'staff', 'match', 'sponsor', 'event', 'gallery', 'school', 'lesson', 'ranking' );
 }
 
+function fc_cravo_sponsor_logo_metabox( $post ) {
+	echo '<p>パートナー一覧に表示する企業ロゴ画像を設定します。推奨サイズは横長の800×400px程度、透過PNG形式です。縦長・正方形の画像も登録でき、表示時にトリミングされません。</p>';
+	post_thumbnail_meta_box( $post );
+}
+
+function fc_cravo_move_sponsor_logo_metabox() {
+	remove_meta_box( 'postimagediv', 'sponsor', 'side' );
+	add_meta_box( 'postimagediv', '企業ロゴ画像', 'fc_cravo_sponsor_logo_metabox', 'sponsor', 'normal', 'high' );
+}
+add_action( 'add_meta_boxes_sponsor', 'fc_cravo_move_sponsor_logo_metabox', 20 );
+
 function fc_cravo_player_admin_styles() {
 	$screen = get_current_screen();
 	if ( ! $screen || ! in_array( $screen->post_type, fc_cravo_managed_post_types(), true ) || ! in_array( $screen->base, array( 'post', 'post-new' ), true ) ) {
@@ -51,15 +79,53 @@ function fc_cravo_player_admin_styles() {
 	}
 	?>
 	<style>
-		body.fc-cravo-managed-editor .edit-post-visual-editor iframe[name="editor-canvas"] {
+		body.fc-cravo-managed-editor #titlediv,
+		body.fc-cravo-managed-editor #postdivrich {
 			display: none !important;
+		}
+		.fc-cravo-custom-fields {
+			max-width: 1100px;
+			margin: 0 0 24px;
+			padding: 24px;
+			border: 1px solid #dcdcde;
+			background: #fff;
+		}
+		.fc-cravo-custom-fields > p {
+			margin-top: 0;
+		}
+		.fc-cravo-custom-fields h4 {
+			margin-top: 24px;
+		}
+		.fc-cravo-custom-fields .fc-cravo-match-section {
+			margin-top: 24px;
+			padding-top: 8px;
+			border-top: 1px solid #dcdcde;
+		}
+		.fc-cravo-custom-fields .fc-cravo-match-section h4 {
+			margin: 8px 0 12px;
+		}
+		.fc-cravo-custom-fields .fc-cravo-match-grid {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 0 16px;
+		}
+		.fc-cravo-custom-fields .fc-cravo-match-grid p {
+			margin: 0 0 16px;
+		}
+		.fc-cravo-custom-fields .fc-cravo-match-title {
+			max-width: 720px;
+		}
+		@media screen and (max-width: 782px) {
+			.fc-cravo-custom-fields .fc-cravo-match-grid {
+				grid-template-columns: 1fr;
+			}
 		}
 	</style>
 	<?php
 }
 add_action( 'admin_head', 'fc_cravo_player_admin_styles' );
 
-function fc_cravo_expand_player_meta_boxes() {
+function fc_cravo_managed_admin_scripts() {
 	$screen = get_current_screen();
 	if ( ! $screen || ! in_array( $screen->post_type, fc_cravo_managed_post_types(), true ) || ! in_array( $screen->base, array( 'post', 'post-new' ), true ) ) {
 		return;
@@ -67,25 +133,6 @@ function fc_cravo_expand_player_meta_boxes() {
 	?>
 	<script>
 		document.addEventListener('DOMContentLoaded', function () {
-			var attempts = 0;
-			var expandMetaBoxes = window.setInterval(function () {
-				var toggle = Array.prototype.find.call(
-					document.querySelectorAll('button[aria-expanded]'),
-					function (button) {
-						return 'メタボックス' === button.textContent.trim();
-					}
-				);
-				if (toggle) {
-					if ('false' === toggle.getAttribute('aria-expanded')) {
-						toggle.click();
-					}
-					window.clearInterval(expandMetaBoxes);
-				}
-				if ( attempts++ > 30 ) {
-					window.clearInterval(expandMetaBoxes);
-				}
-			}, 100);
-
 			var photoButton = document.querySelector('.fc-cravo-player-photo-select');
 			var photoRemove = document.querySelector('.fc-cravo-player-photo-remove');
 			var photoInput = document.querySelector('#fc_cravo_profile_photo');
@@ -119,19 +166,81 @@ function fc_cravo_expand_player_meta_boxes() {
 					photoRemove.hidden = true;
 				});
 			}
+
+			var matchCopyButton = document.querySelector('.fc-cravo-match-copy');
+			if (matchCopyButton) {
+				matchCopyButton.addEventListener('click', function () {
+					[
+						['fc_cravo_season', matchCopyButton.dataset.season],
+						['fc_cravo_competition', matchCopyButton.dataset.competition],
+						['fc_cravo_venue', matchCopyButton.dataset.venue]
+					].forEach(function (field) {
+						var input = document.getElementById(field[0]);
+						if (input && !input.value) {
+							input.value = field[1] || '';
+						}
+					});
+				});
+			}
+
+			var postTitle = document.getElementById('title');
+			var managedTitle = document.getElementById('fc_cravo_player_name') || document.getElementById('fc_cravo_entry_title');
+			var syncPostTitle = function () {
+				if (postTitle && managedTitle) {
+					postTitle.value = managedTitle.value;
+					postTitle.dispatchEvent(new Event('input', { bubbles: true }));
+					postTitle.dispatchEvent(new Event('change', { bubbles: true }));
+				}
+			};
+			if (managedTitle && postTitle) {
+				managedTitle.addEventListener('input', syncPostTitle);
+				managedTitle.addEventListener('change', syncPostTitle);
+				syncPostTitle();
+			}
+
+			var matchTitle = document.getElementById('fc_cravo_entry_title');
+			var matchDate = document.getElementById('fc_cravo_match_date');
+			var matchOpponent = document.getElementById('fc_cravo_opponent');
+			if (matchTitle && matchDate && matchOpponent) {
+				var generatedMatchTitle = '';
+				var updateMatchTitle = function () {
+					if (matchTitle.value && matchTitle.value !== generatedMatchTitle) {
+						return;
+					}
+					if (!matchDate.value || !matchOpponent.value.trim()) {
+						matchTitle.value = '';
+						generatedMatchTitle = '';
+						syncPostTitle();
+						return;
+					}
+					generatedMatchTitle = matchDate.value.replace(/-/g, '.') + ' vs ' + matchOpponent.value.trim();
+					matchTitle.value = generatedMatchTitle;
+					syncPostTitle();
+				};
+				matchDate.addEventListener('input', updateMatchTitle);
+				matchDate.addEventListener('change', updateMatchTitle);
+				matchOpponent.addEventListener('input', updateMatchTitle);
+				matchTitle.addEventListener('input', function () {
+					if (matchTitle.value !== generatedMatchTitle) {
+						generatedMatchTitle = '';
+					}
+				});
+			}
 		});
 	</script>
 	<?php
 }
-add_action( 'admin_footer', 'fc_cravo_expand_player_meta_boxes' );
+add_action( 'admin_footer', 'fc_cravo_managed_admin_scripts' );
 
 function fc_cravo_field_row( $label, $name, $value, $type = 'text' ) {
+	$required = in_array( $name, array( 'fc_cravo_entry_title', 'fc_cravo_player_name' ), true ) ? ' required' : '';
 	printf(
-		'<p><label for="%1$s"><strong>%2$s</strong></label><br><input class="widefat" type="%3$s" id="%1$s" name="%1$s" value="%4$s"></p>',
+		'<p><label for="%1$s"><strong>%2$s</strong></label><br><input class="widefat" type="%3$s" id="%1$s" name="%1$s" value="%4$s"%5$s></p>',
 		esc_attr( $name ),
 		esc_html( $label ),
 		esc_attr( $type ),
-		esc_attr( $value )
+		esc_attr( $value ),
+		$required
 	);
 }
 
@@ -160,9 +269,9 @@ function fc_cravo_editor_row( $label, $name, $value, $editor_id ) {
 	echo '</div>';
 }
 
-function fc_cravo_select_row( $label, $name, $value, $options ) {
+function fc_cravo_select_row( $label, $name, $value, $options, $required = false ) {
 	echo '<p><label for="' . esc_attr( $name ) . '"><strong>' . esc_html( $label ) . '</strong></label><br>';
-	echo '<select class="widefat" id="' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '">';
+	echo '<select class="widefat" id="' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '"' . ( $required ? ' required' : '' ) . '>';
 	foreach ( $options as $option_value => $option_label ) {
 		printf(
 			'<option value="%1$s"%2$s>%3$s</option>',
@@ -276,27 +385,91 @@ function fc_cravo_staff_fields( $post ) {
 
 function fc_cravo_match_fields( $post ) {
 	wp_nonce_field( 'fc_cravo_save_match', 'fc_cravo_match_nonce' );
+	echo '<div class="fc-cravo-match-title">';
 	fc_cravo_entry_title_field( $post, '試合名・対戦カード' );
-	fc_cravo_field_row( 'シーズン（例：2026-2027）', 'fc_cravo_season', get_post_meta( $post->ID, '_fc_cravo_season', true ) );
+	echo '<p class="description">試合日と対戦相手を入力すると、試合名を自動で作成します。必要に応じて後から編集できます。</p></div>';
+
+	if ( 'auto-draft' === $post->post_status ) {
+		$previous_match = get_posts(
+			array(
+				'post_type'      => 'match',
+				'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+				'posts_per_page' => 1,
+				'orderby'        => 'date',
+				'order'          => 'DESC',
+				'exclude'        => array( $post->ID ),
+			)
+		);
+		if ( ! empty( $previous_match ) ) {
+			$previous_match_id = $previous_match[0]->ID;
+			$previous_season   = get_term_by( 'name', get_post_meta( $previous_match_id, '_fc_cravo_season', true ), 'match_season' );
+			printf(
+				'<p><button type="button" class="button fc-cravo-match-copy" data-season="%1$s" data-competition="%2$s" data-venue="%3$s">直近の試合から未入力欄にシーズン・大会名・会場を入力</button></p>',
+				esc_attr( $previous_season ? $previous_season->term_id : '' ),
+				esc_attr( get_post_meta( $previous_match_id, '_fc_cravo_competition', true ) ),
+				esc_attr( get_post_meta( $previous_match_id, '_fc_cravo_venue', true ) )
+			);
+		}
+	}
+
+	echo '<div class="fc-cravo-match-section"><h4>日程</h4><div class="fc-cravo-match-grid">';
+	$season_terms = get_terms(
+		array(
+			'taxonomy'   => 'match_season',
+			'hide_empty' => false,
+			'orderby'    => 'name',
+			'order'      => 'DESC',
+		)
+	);
+	$season_options = array( '' => 'シーズンを選択' );
+	if ( ! is_wp_error( $season_terms ) ) {
+		foreach ( $season_terms as $season_term ) {
+			$season_options[ $season_term->term_id ] = $season_term->name;
+		}
+	}
+
+	$current_season_id = 0;
+	$assigned_seasons  = wp_get_object_terms( $post->ID, 'match_season', array( 'fields' => 'ids' ) );
+	if ( ! is_wp_error( $assigned_seasons ) && ! empty( $assigned_seasons ) ) {
+		$current_season_id = absint( $assigned_seasons[0] );
+	} else {
+		$current_season_name = get_post_meta( $post->ID, '_fc_cravo_season', true );
+		$current_season      = $current_season_name ? get_term_by( 'name', $current_season_name, 'match_season' ) : false;
+		if ( $current_season ) {
+			$current_season_id = (int) $current_season->term_id;
+		}
+	}
+	fc_cravo_select_row( 'シーズン', 'fc_cravo_season', $current_season_id, $season_options, true );
+	if ( is_wp_error( $season_terms ) ) {
+		echo '<p class="description">シーズン一覧を取得できませんでした。時間をおいて再度お試しください。</p>';
+	} elseif ( empty( $season_terms ) ) {
+		echo '<p class="description">試合を登録する前に、<a href="' . esc_url( admin_url( 'edit-tags.php?taxonomy=match_season&post_type=match' ) ) . '">シーズンを登録</a>してください。</p>';
+	} else {
+		echo '<p class="description"><a href="' . esc_url( admin_url( 'edit-tags.php?taxonomy=match_season&post_type=match' ) ) . '">シーズンの追加・編集はこちら</a></p>';
+	}
 	fc_cravo_field_row( '試合日', 'fc_cravo_match_date', get_post_meta( $post->ID, '_fc_cravo_match_date', true ), 'date' );
 	fc_cravo_field_row( 'キックオフ時間', 'fc_cravo_kickoff', get_post_meta( $post->ID, '_fc_cravo_kickoff', true ), 'time' );
+	echo '</div></div><div class="fc-cravo-match-section"><h4>対戦情報</h4><div class="fc-cravo-match-grid">';
 	fc_cravo_field_row( '対戦相手', 'fc_cravo_opponent', get_post_meta( $post->ID, '_fc_cravo_opponent', true ) );
+	fc_cravo_select_row( 'HOME / AWAY', 'fc_cravo_location', get_post_meta( $post->ID, '_fc_cravo_location', true ), array( 'home' => 'HOME', 'away' => 'AWAY' ) );
 	fc_cravo_field_row( '会場', 'fc_cravo_venue', get_post_meta( $post->ID, '_fc_cravo_venue', true ) );
 	fc_cravo_field_row( '大会名', 'fc_cravo_competition', get_post_meta( $post->ID, '_fc_cravo_competition', true ) );
+	echo '</div></div><div class="fc-cravo-match-section"><h4>試合結果</h4><p class="description">試合前は状態を「予定」のままにし、終了後に得点・失点を入力してください。</p><div class="fc-cravo-match-grid">';
+	fc_cravo_select_row(
+		'試合状態',
+		'fc_cravo_match_status',
+		get_post_meta( $post->ID, '_fc_cravo_match_status', true ),
+		array(
+			'scheduled' => '予定',
+			'finished'  => '終了',
+			'postponed' => '延期',
+			'cancelled' => '中止',
+		)
+	);
 	fc_cravo_field_row( '得点', 'fc_cravo_score_home', get_post_meta( $post->ID, '_fc_cravo_score_home', true ), 'number' );
 	fc_cravo_field_row( '失点', 'fc_cravo_score_away', get_post_meta( $post->ID, '_fc_cravo_score_away', true ), 'number' );
+	echo '</div></div>';
 	fc_cravo_editor_row( '試合レポート', 'fc_cravo_post_content', get_post_field( 'post_content', $post->ID ), 'fc-cravo-match-content' );
-
-	$location = get_post_meta( $post->ID, '_fc_cravo_location', true );
-	echo '<p><label><strong>HOME / AWAY</strong></label><br>';
-	echo '<select name="fc_cravo_location" class="widefat"><option value="home"' . selected( $location, 'home', false ) . '>HOME</option><option value="away"' . selected( $location, 'away', false ) . '>AWAY</option></select></p>';
-
-	$status = get_post_meta( $post->ID, '_fc_cravo_match_status', true );
-	echo '<p><label><strong>試合状態</strong></label><br><select name="fc_cravo_match_status" class="widefat">';
-	foreach ( array( 'scheduled' => '予定', 'finished' => '終了', 'postponed' => '延期', 'cancelled' => '中止' ) as $value => $label ) {
-		echo '<option value="' . esc_attr( $value ) . '"' . selected( $status, $value, false ) . '>' . esc_html( $label ) . '</option>';
-	}
-	echo '</select></p>';
 }
 
 function fc_cravo_sponsor_fields( $post ) {
@@ -395,6 +568,26 @@ function fc_cravo_save_meta( $post_id ) {
 			if ( is_wp_error( $result ) ) {
 				error_log( sprintf( 'Unable to save news categories for post %d: %s', $post_id, $result->get_error_message() ) );
 			}
+			continue;
+		}
+		if ( 'match' === $post_type && 'season' === $field && isset( $_POST[ $key ] ) ) {
+			$season_term_id = absint( wp_unslash( $_POST[ $key ] ) );
+			if ( ! $season_term_id ) {
+				continue;
+			}
+
+			$season_term = get_term( $season_term_id, 'match_season' );
+			if ( ! $season_term || is_wp_error( $season_term ) ) {
+				error_log( sprintf( 'Invalid match season selected for post %d.', $post_id ) );
+				continue;
+			}
+
+			$result = wp_set_object_terms( $post_id, array( $season_term_id ), 'match_season', false );
+			if ( is_wp_error( $result ) ) {
+				error_log( sprintf( 'Unable to save match season for post %d: %s', $post_id, $result->get_error_message() ) );
+				continue;
+			}
+			update_post_meta( $post_id, '_fc_cravo_season', $season_term->name );
 			continue;
 		}
 		if ( isset( $_POST[ $key ] ) ) {

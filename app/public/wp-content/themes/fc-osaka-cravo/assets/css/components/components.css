@@ -1,0 +1,147 @@
+/* FC Osaka CRAVO component styles. */
+@layer design {
+/* 3. Components ------------------------------------------------------------ */
+.fc-eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0 0 12px;
+	color: var(--accent-ink);
+	font-family: var(--font-display);
+	font-size: 15px;
+	font-weight: 800;
+	font-style: italic;
+	letter-spacing: .22em;
+	text-transform: uppercase;
+	line-height: 1.2;
+}
+.fc-eyebrow::before {
+	content: "";
+	width: 28px;
+	height: 12px;
+	flex: none;
+	background: linear-gradient(115deg, var(--accent) 0 55%, transparent 55% 62%, var(--secondary) 62%);
+	transform: skewX(-24deg);
+}
+
+.fc-heading {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: end;
+	column-gap: 24px;
+	margin-bottom: clamp(32px, 4vw, 56px);
+}
+.fc-heading .fc-eyebrow { grid-column: 1 / -1; }
+.fc-heading__title {
+	margin: 0;
+	font-size: clamp(34px, 4.6vw, 60px);
+	font-weight: 900;
+	letter-spacing: .01em;
+	line-height: 1.1;
+}
+
+.fc-link-arrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding-block: 6px;
+	color: var(--ink);
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: .08em;
+	text-decoration: none;
+	background: linear-gradient(var(--accent), var(--accent)) left bottom / 100% 2px no-repeat;
+	transition: color .25s var(--ease);
+}
+.fc-link-arrow svg { transition: transform .3s var(--ease); }
+.fc-link-arrow:hover { color: var(--accent-ink); }
+.fc-link-arrow:hover svg { transform: translateX(6px); }
+
+/* Buttons: sports-kit parallelogram with a fill-sweep hover. */
+.fc-btn,
+.button {
+	--btn-bg: var(--accent-strong);
+	--btn-fg: var(--white);
+	--btn-sweep: var(--ink);
+	position: relative;
+	isolation: isolate;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 52px;
+	padding: 0 34px;
+	border: 0;
+	color: var(--btn-fg);
+	background: var(--btn-bg);
+	font-family: var(--font-body);
+	font-size: 15px;
+	font-weight: 800;
+	letter-spacing: .08em;
+	line-height: 1;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+	overflow: hidden;
+	clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+	transition: color .3s var(--ease);
+}
+.fc-btn::before,
+.button::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: var(--btn-sweep);
+	transform: translateX(-101%) skewX(-18deg);
+	transition: transform .45s var(--ease);
+}
+.fc-btn:hover::before,
+.fc-btn:focus-visible::before,
+.button:hover::before,
+.button:focus-visible::before { transform: translateX(0) skewX(0); }
+.fc-btn:active { transform: translateY(1px); }
+.fc-btn--lg { min-height: 60px; padding-inline: 44px; font-size: 16px; }
+.fc-btn--sm { min-height: 40px; padding-inline: 24px; font-size: 13px; }
+.fc-btn--light,
+.button-light { --btn-bg: var(--white); --btn-fg: var(--ink); --btn-sweep: var(--accent-strong); }
+.fc-btn--light:hover,
+.button-light:hover { color: var(--white); }
+.fc-btn--outline,
+.button-outline {
+	--btn-bg: var(--ink);
+	--btn-fg: var(--ink);
+	--btn-sweep: var(--accent-strong);
+}
+.fc-btn--outline::after,
+.button-outline::after {
+	content: "";
+	position: absolute;
+	inset: 2px;
+	z-index: -1;
+	background: var(--white);
+	clip-path: polygon(calc(var(--cut) - 1px) 0, 100% 0, calc(100% - var(--cut) + 1px) 100%, 0 100%);
+	transition: opacity .3s;
+}
+.fc-btn--outline:hover,
+.button-outline:hover { color: var(--white); }
+.fc-btn--outline:hover::after,
+.button-outline:hover::after { opacity: 0; }
+.fc-btn--ghost { --btn-bg: transparent; --btn-fg: var(--white); --btn-sweep: var(--white); clip-path: none; border: 2px solid rgba(255, 255, 255, .9); }
+.fc-btn--ghost:hover { color: var(--accent-ink); }
+.button-primary { --btn-bg: var(--accent-strong); --btn-fg: var(--white); }
+
+.fc-empty {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	column-gap: 28px;
+	row-gap: 2px;
+	padding: clamp(24px, 3vw, 40px);
+	background: var(--surface-alt);
+	border-left: 4px solid var(--accent);
+}
+.fc-empty img { grid-row: 1 / span 2; }
+.fc-empty p { margin: 0; color: var(--ink-soft); }
+.fc-empty .fc-empty__title { color: var(--ink); font-size: 20px; font-weight: 800; }
+
+}

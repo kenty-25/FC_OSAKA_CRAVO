@@ -29,13 +29,43 @@ function fc_cravo_enqueue_assets() {
 		$style_version
 	);
 
-	$design_path = get_theme_file_path( 'assets/css/design.css' );
-	wp_enqueue_style(
-		'fc-cravo-design',
-		get_theme_file_uri( 'assets/css/design.css' ),
-		array( 'fc-cravo-main' ),
-		file_exists( $design_path ) ? filemtime( $design_path ) : FC_CRAVO_VERSION
+	$component_styles = array(
+		'foundations',
+		'components',
+		'header',
+		'home-hero',
+		'home-match-center',
+		'home-news',
+		'home-explore',
+		'home-vision',
+		'home-academy',
+		'home-instagram',
+		'partners',
+		'footer',
+		'home-responsive',
+		'page-hero',
+		'section-heading',
+		'subpage-elements',
+		'match-detail',
+		'player-cards',
+		'forms',
+		'prose',
+		'empty-states',
+		'subpage-responsive',
+		'motion',
 	);
+	$style_dependency = 'fc-cravo-main';
+	foreach ( $component_styles as $component_style ) {
+		$style_path = get_theme_file_path( 'assets/css/components/' . $component_style . '.css' );
+		$style_handle = 'fc-cravo-component-' . $component_style;
+		wp_enqueue_style(
+			$style_handle,
+			get_theme_file_uri( 'assets/css/components/' . $component_style . '.css' ),
+			array( $style_dependency ),
+			file_exists( $style_path ) ? filemtime( $style_path ) : FC_CRAVO_VERSION
+		);
+		$style_dependency = $style_handle;
+	}
 
 	wp_enqueue_script(
 		'fc-cravo-main',

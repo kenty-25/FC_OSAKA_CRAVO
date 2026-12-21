@@ -1,0 +1,24 @@
+/* Sub-page component styles. */
+@layer design {
+@media (max-width: 767px) {
+	.news-hero > .container > p:first-child,
+	.team-hero > .container > p:first-child,
+	.dedicated-hero > .container > p:first-child,
+	.partner-hero > .container > p:first-child,
+	.club-hero-inner > div > p:first-child { top: auto; bottom: -8px; transform: none; font-size: clamp(48px, 17vw, 84px); }
+	.season-match-card:hover { transform: none; }
+	.match-detail-hero { padding-bottom: 92px; }
+	.match-detail-hero::after { right: -12px; font-size: 38vw; }
+	.match-detail-scoreboard { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 10px; margin-top: -50px; padding: 24px 16px; }
+	.match-detail-score { grid-column: 1 / -1; grid-row: 1; }
+	.match-detail-score > strong { font-size: 42px; }
+	.match-detail-team img,
+	.match-detail-opponent-mark { width: 48px; }
+	.match-detail-team img { height: 58px; }
+	.match-detail-team strong { font-size: 14px; }
+	.match-detail-facts { grid-template-columns: 1fr; }
+	.match-detail-facts > div { padding: 14px 4px; }
+	.match-detail-facts > div + div { border-top: 1px solid var(--line); border-left: 0; }
+	.match-detail-report__body { font-size: 15px; }
+}
+}

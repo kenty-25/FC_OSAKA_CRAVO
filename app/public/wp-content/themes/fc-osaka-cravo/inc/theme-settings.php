@@ -80,6 +80,10 @@ function fc_cravo_render_management_dashboard() {
 					<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . $post_type ) ); ?>">一覧を見る</a>
 					<span aria-hidden="true"> / </span>
 					<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=' . $post_type ) ); ?>">新規登録</a>
+					<?php if ( 'ranking' === $post_type ) : ?>
+						<span aria-hidden="true"> / </span>
+						<a href="<?php echo esc_url( admin_url( 'admin.php?page=fc-cravo-ranking-bulk' ) ); ?>">一括入力</a>
+					<?php endif; ?>
 				</div>
 			<?php endforeach; ?>
 		</div>

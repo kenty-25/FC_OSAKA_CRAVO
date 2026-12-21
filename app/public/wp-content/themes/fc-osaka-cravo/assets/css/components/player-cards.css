@@ -1,0 +1,21 @@
+/* Sub-page component styles. */
+@layer design {
+/* Players: brand-colour cards instead of the old teal/navy block. */
+.player-profile-card { border-radius: 0; background: var(--white); box-shadow: var(--shadow-sm); transition: transform .4s var(--ease), box-shadow .4s var(--ease); clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); }
+.player-card-link:hover .player-profile-card { transform: translateY(-6px); box-shadow: var(--shadow-md); }
+.player-card-visual { background: linear-gradient(160deg, var(--secondary-soft) 0%, var(--accent-soft) 100%); }
+.player-card-visual::after { inset: 55% 0 0; background: linear-gradient(transparent, rgba(23, 18, 31, .78)); }
+.player-card-placeholder { color: rgba(227, 0, 152, .16); font-style: italic; }
+.player-card-visual strong { font-style: italic; text-shadow: 0 2px 14px rgba(23, 18, 31, .4); }
+.player-card-visual p { color: var(--white); font-style: italic; }
+.player-card-visual img { transition: transform .8s var(--ease); }
+.player-card-link:hover .player-card-visual img { transform: scale(1.05); }
+.player-card-copy { background: var(--white); color: var(--ink); }
+.player-card-copy span { color: var(--accent-ink); }
+.team-preview-notice { border-left-color: var(--accent); color: var(--accent-ink); }
+.position-heading { text-align: left; }
+.position-heading h2 { font-style: italic; }
+.team-staff { background: var(--surface-alt); }
+
+.gallery-grid a::after { background: linear-gradient(0deg, rgba(23, 18, 31, .7), transparent 60%); }
+}

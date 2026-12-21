@@ -1,0 +1,25 @@
+/* FC Osaka CRAVO component styles. */
+@layer design {
+/* 7. Partners -------------------------------------------------------------- */
+.fc-partners { padding-block: clamp(56px, 7vw, 96px); background: var(--white); border-top: 1px solid var(--line); }
+.fc-partners__head { margin-bottom: 32px; }
+.fc-partners__title { margin: 0; font-family: var(--font-display); font-size: clamp(36px, 5vw, 64px); font-style: italic; font-weight: 900; line-height: 1; letter-spacing: .02em; }
+.fc-partners__title em { color: var(--accent); font-style: inherit; }
+.fc-partners__grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin: 0 0 32px; padding: 0; list-style: none; }
+.fc-partners__item {
+	display: grid;
+	place-items: center;
+	min-height: 112px;
+	padding: 16px;
+	background: var(--white);
+	border: 1px solid var(--line);
+	transition: border-color .3s, transform .35s var(--ease), box-shadow .35s var(--ease);
+}
+.fc-partners__item a { display: grid; place-items: center; width: 100%; height: 100%; color: inherit; text-decoration: none; }
+.fc-partners__item img { max-height: 64px; width: auto; max-width: 100%; object-fit: contain; }
+.fc-partners__item span { color: var(--ink-soft); font-size: 13px; font-weight: 800; text-align: center; }
+.fc-partners__item:not(.is-placeholder):hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow-sm); }
+.fc-partners__item.is-placeholder { background: repeating-linear-gradient(135deg, var(--surface-alt) 0 8px, var(--white) 8px 16px); border-style: dashed; }
+.fc-partners__item.is-placeholder span { color: var(--muted); font-family: var(--font-display); font-size: 14px; letter-spacing: .18em; line-height: 1.5; }
+
+}

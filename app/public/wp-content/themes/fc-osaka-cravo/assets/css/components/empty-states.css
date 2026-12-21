@@ -1,0 +1,6 @@
+/* Sub-page component styles. */
+@layer design {
+/* 404 / empty states */
+.empty-state { min-height: 60vh; place-content: center start; justify-items: start; text-align: left; }
+.empty-state h1 { font-size: clamp(32px, 4.4vw, 56px); font-weight: 900; }
+}
