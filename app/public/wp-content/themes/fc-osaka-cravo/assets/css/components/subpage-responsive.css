@@ -5,7 +5,13 @@
 	.team-hero > .container > p:first-child,
 	.dedicated-hero > .container > p:first-child,
 	.partner-hero > .container > p:first-child,
-	.club-hero-inner > div > p:first-child { top: auto; bottom: -8px; transform: none; font-size: clamp(48px, 17vw, 84px); }
+	.club-hero-inner > div > p:first-child {
+		top: -6px;
+		bottom: auto;
+		transform: none;
+		font-size: clamp(40px, 13vw, 72px);
+		-webkit-text-stroke-color: rgba(227, 0, 152, .2);
+	}
 	.season-match-card:hover { transform: none; }
 	.match-detail-hero { padding-bottom: 92px; }
 	.match-detail-hero::after { right: -12px; font-size: 38vw; }

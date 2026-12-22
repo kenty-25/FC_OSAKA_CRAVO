@@ -66,7 +66,7 @@
 .match-detail-score__date { color: var(--ink-soft); font-size: 13px; font-weight: 700; }
 .match-detail-score > strong { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--ink); font-family: var(--font-display); font-size: clamp(36px, 5vw, 60px); font-style: italic; font-weight: 900; line-height: 1; }
 .match-detail-score > strong span { color: var(--accent); }
-.match-detail-score__kickoff { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-family: var(--font-display); font-size: 11px; font-weight: 800; letter-spacing: .14em; }
+.match-detail-score__kickoff { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-family: var(--font-display); font-size: 12px; font-weight: 800; letter-spacing: .14em; }
 .match-detail-score__kickoff time { color: var(--ink); font-size: 14px; letter-spacing: 0; }
 .match-detail-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 22px 0 0; border-block: 1px solid var(--line); }
 .match-detail-facts > div { min-width: 0; padding: 20px 24px; }

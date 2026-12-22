@@ -26,4 +26,6 @@
 .fc-cravo-form button:hover,
 .fc-cravo-form input[type="submit"]:hover { background: var(--ink); }
 .fc-cravo-form-success { border-color: var(--accent); background: var(--accent-soft); }
+.fc-cravo-form label:has(> input[type="checkbox"]) { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding-block: 6px; }
+.fc-cravo-form input[type="checkbox"] { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--accent-strong); }
 }

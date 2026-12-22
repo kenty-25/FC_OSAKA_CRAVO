@@ -9,7 +9,7 @@
 	.fc-matchcenter__grid { grid-template-columns: 1fr; }
 	.fc-news__grid:has(> :nth-child(2)) { grid-template-columns: 1fr; }
 	.fc-news__grid > :first-child { grid-row: auto; }
-	.fc-explore__grid { grid-template-columns: repeat(2, 1fr); }
+	.fc-explore__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.fc-explore__grid li:nth-child(odd) { border-left: 0; }
 	.fc-explore__grid li:nth-child(n + 3) { border-top: 1px solid var(--line); }
 	.fc-explore__grid a { min-height: 200px; }
@@ -34,6 +34,7 @@
 	.fc-academy::before { right: auto; left: 2%; font-size: 22vw; }
 	.fc-news__grid > :not(:first-child) .fc-news-card__link { grid-template-columns: 112px 1fr; }
 	.fc-explore__grid a { min-height: 168px; padding: 20px 16px; }
+	.fc-explore__en { font-size: clamp(24px, 8vw, 40px); }
 	.fc-explore__grid svg { top: 20px; right: 14px; }
 	.fc-footer__main { grid-template-columns: 1fr; }
 	.fc-footer__list { grid-template-columns: 1fr 1fr; }

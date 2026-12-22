@@ -56,8 +56,8 @@
 }
 .fc-footer__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-block: 20px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); background: var(--surface-alt); position: relative; }
 .fc-footer__bottom p { margin: 0; }
-.fc-footer__bottom ul { display: flex; gap: 24px; margin: 0; padding: 0; list-style: none; }
-.fc-footer__bottom a { color: var(--ink-soft); text-underline-offset: 4px; }
+.fc-footer__bottom ul { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 0; padding: 0; list-style: none; }
+.fc-footer__bottom a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-soft); text-underline-offset: 4px; }
 .fc-footer__bottom a:hover { color: var(--accent-ink); }
 
 }

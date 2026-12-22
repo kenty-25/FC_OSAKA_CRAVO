@@ -52,4 +52,11 @@
 .season-match-card { border: 0; border-left: 5px solid var(--accent); background: var(--white); box-shadow: var(--shadow-sm); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
 .season-match-card:hover { transform: translateX(4px); box-shadow: var(--shadow-md); }
 .empty-state-inline { padding: clamp(28px, 4vw, 48px); color: var(--ink-soft); background: var(--surface-alt); border: 0; border-left: 4px solid var(--secondary); }
+
+/* Touch targets: standalone text links keep a 44px hit area (WCAG 2.5.8 minimum is 24px). */
+.academy-text-link,
+.academy-section-heading a,
+.player-welcome-note a,
+.news-article-aside-cta a { display: inline-flex; align-items: center; min-height: 44px; }
+.season-match-detail { display: flex; align-items: center; justify-content: flex-end; min-height: 44px; }
 }

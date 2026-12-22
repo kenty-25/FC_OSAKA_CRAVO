@@ -96,7 +96,7 @@ $news_archive_url = home_url( '/news/' );
 						<nav class="news-breadcrumb" aria-label="パンくず"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">HOME</a><span>/</span><a href="<?php echo esc_url( remove_query_arg( 'preview' ) ); ?>">NEWS</a><span>/</span><strong>DETAIL</strong></nav>
 						<header class="news-article-header">
 							<div class="news-article-meta"><span class="news-label">チーム</span><time datetime="2026-04-01">2026.04.01</time></div>
-							<h1>FC大阪CRAVOからのお知らせ</h1>
+							<h2 class="news-article-title">FC大阪CRAVOからのお知らせ</h2>
 							<p class="news-article-lead">大阪から、女子サッカーの未来へ。クラブの最新情報をお届けします。</p>
 						</header>
 						<div class="news-article-layout">
