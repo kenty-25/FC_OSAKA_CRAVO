@@ -51,6 +51,7 @@ function fc_cravo_enqueue_assets() {
 		'forms',
 		'prose',
 		'empty-states',
+		'surfaces',
 		'subpage-responsive',
 		'motion',
 	);

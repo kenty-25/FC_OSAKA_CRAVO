@@ -87,6 +87,8 @@
 	user-select: none;
 }
 .club-hero-inner > div { position: static; }
+/* Long English labels shrink so the ghost word stays on the right, clear of the title. */
+.player-recruitment-hero > .container > p:first-child { font-size: clamp(40px, 6.2vw, 96px); }
 .news-hero h1,
 .team-hero h1,
 .dedicated-hero h1,

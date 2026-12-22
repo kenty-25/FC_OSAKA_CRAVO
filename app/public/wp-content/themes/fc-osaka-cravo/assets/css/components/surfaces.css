@@ -1,0 +1,72 @@
+/* FC Osaka CRAVO component styles. */
+@layer design {
+/* 12. Section surfaces -----------------------------------------------------
+ * Carries the hero's brand slash and soft pink / sky tints down the page so
+ * body sections do not read as flat white or neutral grey. Every section gets
+ * a tone (--tone-bg) plus a slash pinned to alternating sides. Text stays on
+ * very light tints, so contrast is unchanged.
+ */
+:root {
+	--motif-w: clamp(110px, 24vw, 400px);
+	--hatch-pink: repeating-linear-gradient(115deg, rgba(227, 0, 152, .04) 0 1px, transparent 1px 18px);
+	--hatch-sky: repeating-linear-gradient(115deg, rgba(8, 106, 147, .05) 0 1px, transparent 1px 18px);
+	--slash-right: linear-gradient(115deg, transparent 0 110px, rgba(227, 0, 152, .08) 110px 170px, transparent 170px 190px, rgba(109, 201, 242, .24) 190px 250px, transparent 250px);
+	--slash-left: linear-gradient(245deg, transparent 0 110px, rgba(227, 0, 152, .08) 110px 170px, transparent 170px 190px, rgba(109, 201, 242, .24) 190px 250px, transparent 250px);
+}
+
+main > :nth-child(odd) {
+	--slash-a: var(--slash-right); --pos-a: right top;
+	--slash-b: var(--slash-left); --pos-b: left top 1100px;
+	--slash-c: var(--slash-right); --pos-c: right top 2200px;
+	--slash-d: var(--slash-left); --pos-d: left top 3300px;
+}
+main > :nth-child(even) {
+	--slash-a: var(--slash-left); --pos-a: left top;
+	--slash-b: var(--slash-right); --pos-b: right top 1100px;
+	--slash-c: var(--slash-left); --pos-c: left top 2200px;
+	--slash-d: var(--slash-right); --pos-d: right top 3300px;
+}
+
+/* Plain sections (school, matches, contact) default to the white tone. */
+section[class="section"] { --tone-bg: var(--white); --tone-hatch: var(--hatch-pink); }
+
+/* Tones */
+.club-profile, .club-identity, .club-colors, .club-values, .club-info, .club-philosophy,
+.team-directory, .news-page,
+.player-welcome, .player-steps-section,
+.sponsorship-concept, .sponsorship-ideas, .sponsorship-scenes, .recruitment-flow-section,
+.fc-matchcenter, .fc-explore, .fc-instagram, .fc-partners { --tone-bg: var(--white); --tone-hatch: var(--hatch-pink); }
+
+.club-coach, .club-slogan, .club-community,
+.team-staff,
+.partner-values,
+.player-faq-section,
+.sponsorship-plan,
+.fc-news { --tone-bg: var(--accent-soft); --tone-hatch: var(--hatch-pink); }
+
+.club-history, .club-social,
+.partner-news, .partner-contact,
+.player-style-section, .player-entry-section,
+.sponsorship-values, .sponsorship-activation, .sponsorship-faq,
+.fc-academy { --tone-bg: var(--secondary-soft); --tone-hatch: var(--hatch-sky); }
+
+section[class="section"],
+.club-profile, .club-identity, .club-colors, .club-values, .club-info, .club-philosophy,
+.team-directory, .news-page,
+.player-welcome, .player-steps-section,
+.sponsorship-concept, .sponsorship-ideas, .sponsorship-scenes, .recruitment-flow-section,
+.fc-matchcenter, .fc-explore, .fc-instagram, .fc-partners,
+.club-coach, .club-slogan, .club-community,
+.team-staff, .partner-values, .player-faq-section, .sponsorship-plan, .fc-news,
+.club-history, .club-social, .partner-news, .partner-contact,
+.player-style-section, .player-entry-section,
+.sponsorship-values, .sponsorship-activation, .sponsorship-faq, .fc-academy {
+	background:
+		var(--slash-a) var(--pos-a) / var(--motif-w) 100% no-repeat,
+		var(--slash-b) var(--pos-b) / var(--motif-w) 1100px no-repeat,
+		var(--slash-c) var(--pos-c) / var(--motif-w) 1100px no-repeat,
+		var(--slash-d) var(--pos-d) / var(--motif-w) 1100px no-repeat,
+		var(--tone-hatch),
+		var(--tone-bg);
+}
+}

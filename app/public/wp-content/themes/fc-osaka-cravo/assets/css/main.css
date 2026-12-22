@@ -2557,7 +2557,13 @@ a { color: inherit; }
 }
 
 .player-entry-lead {
+	max-width: 820px;
+	margin: -18px auto 24px;
 	color: #4B5563;
+}
+
+.player-entry-section .fc-cravo-form {
+	margin-inline: auto;
 }
 
 .academy-dark-block {

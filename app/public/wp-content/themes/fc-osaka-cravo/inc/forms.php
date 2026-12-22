@@ -47,19 +47,24 @@ function fc_cravo_add_submission_meta_box() {
 }
 add_action( 'add_meta_boxes', 'fc_cravo_add_submission_meta_box' );
 
-function fc_cravo_form_field( $name, $label, $type = 'text', $required = true ) {
+function fc_cravo_form_field( $name, $label, $type = 'text', $required = true, $attributes = array() ) {
 	$value = isset( $_POST[ $name ] ) ? sanitize_text_field( wp_unslash( $_POST[ $name ] ) ) : '';
 	$requirement = $required
 		? '<span class="field-requirement field-requirement-required">必須</span>'
 		: '<span class="field-requirement">任意</span>';
+	$extra_attributes = '';
+	foreach ( $attributes as $attribute => $attribute_value ) {
+		$extra_attributes .= ' ' . sanitize_key( $attribute ) . '="' . esc_attr( $attribute_value ) . '"';
+	}
 	printf(
-		'<p><label for="%1$s">%2$s%6$s</label><input id="%1$s" name="%1$s" type="%3$s" value="%4$s" %5$s></p>',
+		'<p><label for="%1$s">%2$s%6$s</label><input id="%1$s" name="%1$s" type="%3$s" value="%4$s" %5$s%7$s></p>',
 		esc_attr( $name ),
 		esc_html( $label ),
 		esc_attr( $type ),
 		esc_attr( $value ),
 		$required ? 'required' : '',
-		$requirement
+		$requirement,
+		$extra_attributes // Attribute names are sanitized and values escaped above.
 	);
 }
 
@@ -118,6 +123,9 @@ function fc_cravo_handle_submission() {
 	if ( $email && ! is_email( $email ) ) {
 		wp_die( esc_html__( 'メールアドレスを確認してください。', 'fc-osaka-cravo' ), 400 );
 	}
+	if ( isset( $fields['fc_age'] ) && ( ! ctype_digit( $fields['fc_age'] ) || (int) $fields['fc_age'] < 1 || (int) $fields['fc_age'] > 99 ) ) {
+		wp_die( esc_html__( '年齢は1〜99の整数で入力してください。', 'fc-osaka-cravo' ), 400 );
+	}
 	if ( empty( $fields ) ) {
 		wp_die( esc_html__( '必要事項を入力してください。', 'fc-osaka-cravo' ), 400 );
 	}
@@ -173,7 +181,7 @@ function fc_cravo_player_form_shortcode() {
 		<div class="form-grid">
 			<?php fc_cravo_form_field( 'fc_name', '氏名' ); ?>
 			<?php fc_cravo_form_field( 'fc_kana', 'フリガナ' ); ?>
-			<?php fc_cravo_form_field( 'fc_age', '年齢', 'number' ); ?>
+			<?php fc_cravo_form_field( 'fc_age', '年齢', 'number', true, array( 'min' => 1, 'max' => 99, 'step' => 1, 'inputmode' => 'numeric', 'autocomplete' => 'off' ) ); ?>
 			<?php fc_cravo_form_field( 'fc_email', 'メールアドレス', 'email' ); ?>
 			<?php fc_cravo_form_field( 'fc_phone', '電話番号', 'tel' ); ?>
 			<?php fc_cravo_form_field( 'fc_team', '所属チーム', 'text', false ); ?>

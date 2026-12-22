@@ -12,6 +12,7 @@
 		font-size: clamp(40px, 13vw, 72px);
 		-webkit-text-stroke-color: rgba(227, 0, 152, .2);
 	}
+	.player-recruitment-hero > .container > p:first-child { font-size: clamp(26px, 8.4vw, 56px); }
 	.season-match-card:hover { transform: none; }
 	.match-detail-hero { padding-bottom: 92px; }
 	.match-detail-hero::after { right: -12px; font-size: 38vw; }
