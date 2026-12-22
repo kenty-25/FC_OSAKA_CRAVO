@@ -6,14 +6,18 @@
  */
 ?>
 <?php
-$partner_ranks = get_terms( array( 'taxonomy' => 'sponsor_rank', 'hide_empty' => true ) );
-$rank_labels = array(
-	'オフィシャルパートナー'   => 'OFFICIAL PARTNER',
-	'ゴールドスポンサー'      => 'GOLD SPONSOR',
-	'シルバースポンサー'      => 'SILVER SPONSOR',
-	'ブロンズスポンサー'      => 'BRONZE SPONSOR',
-	'サプライヤーパートナー' => 'SUPPLIER PARTNER',
-	'協賛パートナー'          => 'SUPPORT PARTNER',
+$rank_labels = fc_cravo_sponsor_rank_labels();
+$partner_ranks = get_terms( array( 'taxonomy' => 'sponsor_rank', 'hide_empty' => false ) );
+if ( is_wp_error( $partner_ranks ) ) {
+	error_log( 'Unable to load sponsor ranks: ' . $partner_ranks->get_error_message() );
+	$partner_ranks = array();
+}
+$rank_order = array_flip( array_map( 'absint', (array) get_option( 'fc_cravo_sponsor_rank_order', array() ) ) );
+usort(
+	$partner_ranks,
+	static function ( $left, $right ) use ( $rank_order ) {
+		return ( $rank_order[ $left->term_id ] ?? PHP_INT_MAX ) <=> ( $rank_order[ $right->term_id ] ?? PHP_INT_MAX );
+	}
 );
 $partner_hero_label = get_option( 'fc_cravo_partner_hero_label', 'OUR PARTNERS' );
 $partner_hero_kicker = get_option( 'fc_cravo_partner_hero_kicker', 'FC OSAKA CRAVO / PARTNERSHIP' );
@@ -28,15 +32,45 @@ $partner_hero_lead = get_option( 'fc_cravo_partner_hero_lead', 'FC大阪CRAVOは
 		<div class="container">
 			<div class="partner-page-intro"><p class="partner-intro-kicker"><?php echo esc_html( $partner_hero_kicker ); ?></p><p><?php echo esc_html( $partner_hero_lead ); ?></p></div>
 			<?php get_template_part( 'template-parts/components/section-heading', null, array( 'eyebrow' => 'WITH CRAVO', 'title' => 'CRAVOと歩む皆さま' ) ); ?>
-			<?php if ( $partner_ranks && ! is_wp_error( $partner_ranks ) ) : ?>
-				<?php foreach ( $partner_ranks as $rank ) : ?>
-					<?php $rank_query = new WP_Query( array( 'post_type' => 'sponsor', 'posts_per_page' => 30, 'post_status' => 'publish', 'tax_query' => array( array( 'taxonomy' => 'sponsor_rank', 'field' => 'term_id', 'terms' => $rank->term_id ) ), 'meta_key' => '_fc_cravo_order', 'orderby' => array( 'meta_value_num' => 'ASC', 'title' => 'ASC' ) ) ); ?>
-					<section class="partner-rank-section"><h3><span><?php echo esc_html( $rank_labels[ $rank->name ] ?? 'PARTNER' ); ?></span><?php echo esc_html( $rank->name ); ?></h3><div class="partner-directory-grid partner-directory-grid-large"><?php while ( $rank_query->have_posts() ) : $rank_query->the_post(); ?><article><?php $url = get_post_meta( get_the_ID(), '_fc_cravo_url', true ); ?><?php if ( $url ) : ?><a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( get_the_title() . '（新しいタブで開きます）' ); ?>"><?php endif; ?><div class="partner-logo-image"><?php if ( has_post_thumbnail() ) : the_post_thumbnail( 'medium', array( 'loading' => 'lazy' ) ); else : ?><span>PARTNER</span><?php endif; ?></div><strong class="partner-logo-name"><?php the_title(); ?></strong><?php if ( $url ) : ?></a><?php endif; ?></article><?php endwhile; wp_reset_postdata(); ?></div></section>
-				<?php endforeach; ?>
-				<?php $unranked_query = new WP_Query( array( 'post_type' => 'sponsor', 'posts_per_page' => 30, 'post_status' => 'publish', 'tax_query' => array( array( 'taxonomy' => 'sponsor_rank', 'operator' => 'NOT EXISTS' ) ), 'meta_key' => '_fc_cravo_order', 'orderby' => array( 'meta_value_num' => 'ASC', 'title' => 'ASC' ) ) ); ?>
-				<?php if ( $unranked_query->have_posts() ) : ?><section class="partner-rank-section"><h3>その他のパートナー<span>PARTNER</span></h3><div class="partner-directory-grid partner-directory-grid-large"><?php while ( $unranked_query->have_posts() ) : $unranked_query->the_post(); ?><article><?php $url = get_post_meta( get_the_ID(), '_fc_cravo_url', true ); ?><?php if ( $url ) : ?><a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( get_the_title() . '（新しいタブで開きます）' ); ?>"><?php endif; ?><div class="partner-logo-image"><?php if ( has_post_thumbnail() ) : the_post_thumbnail( 'medium', array( 'loading' => 'lazy' ) ); else : ?><span>PARTNER</span><?php endif; ?></div><strong class="partner-logo-name"><?php the_title(); ?></strong><?php if ( $url ) : ?></a><?php endif; ?></article><?php endwhile; wp_reset_postdata(); ?></div></section><?php endif; ?>
-			<?php else : ?>
-				<?php foreach ( $rank_labels as $rank_name => $rank_english ) : ?><section class="partner-rank-section"><h3><span><?php echo esc_html( $rank_english ); ?></span><?php echo esc_html( $rank_name ); ?></h3><p class="partner-empty">掲載企業を準備中です。</p></section><?php endforeach; ?>
+			<?php foreach ( $partner_ranks as $rank ) : ?>
+				<?php $rank_query = new WP_Query( array( 'post_type' => 'sponsor', 'posts_per_page' => 30, 'post_status' => 'publish', 'tax_query' => array( array( 'taxonomy' => 'sponsor_rank', 'field' => 'term_id', 'terms' => $rank->term_id ) ), 'meta_key' => '_fc_cravo_order', 'orderby' => array( 'meta_value_num' => 'ASC', 'title' => 'ASC' ) ) ); ?>
+				<section class="partner-rank-section">
+					<h3><span><?php echo esc_html( $rank_labels[ $rank->name ] ?? 'PARTNER' ); ?></span><?php echo esc_html( $rank->name ); ?></h3>
+					<?php if ( $rank_query->have_posts() ) : ?>
+						<div class="partner-directory-grid partner-directory-grid-large">
+							<?php while ( $rank_query->have_posts() ) : $rank_query->the_post(); ?>
+								<?php $url = get_post_meta( get_the_ID(), '_fc_cravo_url', true ); ?>
+								<article>
+									<?php if ( $url ) : ?><a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( get_the_title() . '（新しいタブで開きます）' ); ?>"><?php endif; ?>
+									<div class="partner-logo-image"><?php if ( has_post_thumbnail() ) : the_post_thumbnail( 'medium', array( 'loading' => 'lazy' ) ); else : ?><span>PARTNER</span><?php endif; ?></div>
+									<strong class="partner-logo-name"><?php the_title(); ?></strong>
+									<?php if ( $url ) : ?></a><?php endif; ?>
+								</article>
+							<?php endwhile; ?>
+						</div>
+					<?php else : ?>
+						<p class="partner-empty">掲載企業を準備中です。</p>
+					<?php endif; ?>
+					<?php wp_reset_postdata(); ?>
+				</section>
+			<?php endforeach; ?>
+			<?php $unranked_query = new WP_Query( array( 'post_type' => 'sponsor', 'posts_per_page' => 30, 'post_status' => 'publish', 'tax_query' => array( array( 'taxonomy' => 'sponsor_rank', 'operator' => 'NOT EXISTS' ) ), 'meta_key' => '_fc_cravo_order', 'orderby' => array( 'meta_value_num' => 'ASC', 'title' => 'ASC' ) ) ); ?>
+			<?php if ( $unranked_query->have_posts() ) : ?>
+				<section class="partner-rank-section">
+					<h3><span>PARTNER</span>その他のパートナー</h3>
+					<div class="partner-directory-grid partner-directory-grid-large">
+						<?php while ( $unranked_query->have_posts() ) : $unranked_query->the_post(); ?>
+							<?php $url = get_post_meta( get_the_ID(), '_fc_cravo_url', true ); ?>
+							<article>
+								<?php if ( $url ) : ?><a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( get_the_title() . '（新しいタブで開きます）' ); ?>"><?php endif; ?>
+								<div class="partner-logo-image"><?php if ( has_post_thumbnail() ) : the_post_thumbnail( 'medium', array( 'loading' => 'lazy' ) ); else : ?><span>PARTNER</span><?php endif; ?></div>
+								<strong class="partner-logo-name"><?php the_title(); ?></strong>
+								<?php if ( $url ) : ?></a><?php endif; ?>
+							</article>
+						<?php endwhile; ?>
+					</div>
+					<?php wp_reset_postdata(); ?>
+				</section>
 			<?php endif; ?>
 		</div>
 	</section>

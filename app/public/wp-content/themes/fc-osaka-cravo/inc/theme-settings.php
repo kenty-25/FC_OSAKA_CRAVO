@@ -362,7 +362,7 @@ function fc_cravo_render_theme_settings() {
 					<tr><th><label for="<?php echo esc_attr( $option ); ?>"><?php echo esc_html( $section['label'] ); ?></label></th><td><textarea id="<?php echo esc_attr( $option ); ?>" name="<?php echo esc_attr( $option ); ?>" rows="<?php echo in_array( $key, array( 'plans', 'scenes' ), true ) ? '7' : '4'; ?>" class="large-text"><?php echo esc_textarea( $field_value ); ?></textarea>
 						<?php if ( '' === $stored_value ) : ?><p class="description">サンプルを表示しています。正式内容に変更して保存してください。</p><?php endif; ?>
 						<?php if ( 'plans' === $key ) : ?>
-							<p class="description">プランごとに「プラン名｜概要」を入力し、その下に詳細を「- 項目名｜内容」の形式で追加できます。詳細項目は一覧とポップアップに表示されます。<br>例：<br><code>プラン名｜プランの概要<br>- 掲載｜掲載内容の説明<br>- 費用｜費用の説明</code></p>
+							<p class="description">プランはいくつでも追加できます。「プラン名｜概要」を1行ずつ入力し、行の順番がページの表示順になります。その下に詳細を「- 項目名｜内容」の形式で追加できます。詳細項目は一覧とポップアップに表示されます。<br>例：<br><code>プラン名｜プランの概要<br>- 掲載｜掲載内容の説明<br>- 費用｜費用の説明</code></p>
 						<?php elseif ( 'scenes' === $key ) : ?>
 							<p class="description">各シーンの「見出し｜説明」の次の行に「- 画像｜ファイルURL」を追加できます。画像はメディアライブラリに登録し、ファイルURLをコピーしてください。画像の代替テキストもメディアで設定してください。画像を指定しない場合は「画像準備中」と表示します。</p>
 						<?php else : ?>
