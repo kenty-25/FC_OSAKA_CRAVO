@@ -23,6 +23,7 @@
 				$(this).find('.fc-cravo-rank-position').text(index + 1);
 				$(this).find('.fc-cravo-rank-move-up').prop('disabled', index === 0);
 				$(this).find('.fc-cravo-rank-move-down').prop('disabled', index === $items.length - 1);
+				$(this).find('.fc-cravo-rank-order-handle').prop('disabled', false);
 			});
 		}
 
@@ -51,7 +52,7 @@
 
 			isSaving = true;
 			$rows.sortable('option', 'disabled', true);
-			$rows.find('button').prop('disabled', true);
+			$rows.find('.fc-cravo-rank-order-actions button').prop('disabled', true);
 			$status.text(fcCravoSponsorRankOrder.saving);
 
 			$.ajax({

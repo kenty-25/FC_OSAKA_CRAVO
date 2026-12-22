@@ -217,11 +217,6 @@ function fc_cravo_order_sponsor_rank_terms( $args, $taxonomies ) {
 		return $args;
 	}
 
-	$orderby = $args['orderby'] ?? 'name';
-	if ( ! in_array( $orderby, array( '', 'name' ), true ) || 'DESC' === strtoupper( $args['order'] ?? 'ASC' ) ) {
-		return $args;
-	}
-
 	$rank_ids = array_filter( array_map( 'absint', (array) get_option( 'fc_cravo_sponsor_rank_order', array() ) ) );
 	if ( empty( $rank_ids ) ) {
 		return $args;
@@ -255,6 +250,12 @@ function fc_cravo_sponsor_rank_admin_columns( $columns ) {
 	return $ordered_columns;
 }
 add_filter( 'manage_edit-sponsor_rank_columns', 'fc_cravo_sponsor_rank_admin_columns' );
+
+function fc_cravo_sponsor_rank_sortable_columns( $columns ) {
+	unset( $columns['name'] );
+	return $columns;
+}
+add_filter( 'manage_edit-sponsor_rank_sortable_columns', 'fc_cravo_sponsor_rank_sortable_columns' );
 
 function fc_cravo_sponsor_rank_admin_column( $content, $column_name, $term_id ) {
 	if ( 'sponsor_rank_order' !== $column_name ) {
@@ -325,12 +326,12 @@ function fc_cravo_save_sponsor_rank_order() {
 
 	$rank_ids = array();
 	foreach ( wp_unslash( $_POST['rank_ids'] ) as $raw_id ) {
-		if ( ! is_scalar( $raw_id ) ) {
+		if ( ! is_scalar( $raw_id ) || ! preg_match( '/^[1-9][0-9]*$/', (string) $raw_id ) ) {
 			wp_send_json_error( array( 'message' => 'ランクの順番を確認できませんでした。' ), 400 );
 		}
 		$rank_ids[] = absint( $raw_id );
 	}
-	if ( count( array_unique( $rank_ids ) ) !== count( $rank_ids ) || in_array( 0, $rank_ids, true ) ) {
+	if ( count( array_unique( $rank_ids, SORT_NUMERIC ) ) !== count( $rank_ids ) ) {
 		wp_send_json_error( array( 'message' => 'ランクの順番を確認できませんでした。' ), 400 );
 	}
 
